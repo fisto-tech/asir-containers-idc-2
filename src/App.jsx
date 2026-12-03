@@ -6,8 +6,8 @@ import Flipbook from './components/Flipbook';
 import ContentsModal from './components/ContentsModal';
 import ThumbnailsModal from './components/ThumbnailsModal';
 import ShareModal from './components/ShareModal';
+import logoUrl from './logo.svg';
 import {
-  IconBook,
   IconMenu,
   IconGrid,
   IconPlay,
@@ -39,9 +39,48 @@ export default function App() {
   const [focusGroup, setFocusGroup] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
   const [pageInput, setPageInput] = useState(null);
+  const [coverLoaded, setCoverLoaded] = useState(false);
+  const [preloaderVisible, setPreloaderVisible] = useState(true);
+  const [preloaderFading, setPreloaderFading] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(20);
+  const mountTimeRef = useRef(Date.now());
   const toastTimer = useRef(null);
 
   const flip = useFlipbook(pages.length, { duration: 860 });
+
+  useEffect(() => {
+    if (coverLoaded) return;
+    const progressTimer = setInterval(() => {
+      setLoadProgress((p) => (p < 88 ? Math.min(88, p + 12) : p));
+    }, 120);
+    const fallbackTimer = setTimeout(() => setCoverLoaded(true), 3500);
+    return () => {
+      clearInterval(progressTimer);
+      clearTimeout(fallbackTimer);
+    };
+  }, [coverLoaded]);
+
+  useEffect(() => {
+    if (!coverLoaded) return;
+    const elapsed = Date.now() - mountTimeRef.current;
+    const minWait = Math.max(0, 450 - elapsed);
+    let fadeTimer;
+    let hideTimer;
+    const startTimer = setTimeout(() => {
+      setLoadProgress(100);
+      fadeTimer = setTimeout(() => {
+        setPreloaderFading(true);
+        hideTimer = setTimeout(() => {
+          setPreloaderVisible(false);
+        }, 260);
+      }, 180);
+    }, minWait);
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+    };
+  }, [coverLoaded]);
 
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
@@ -261,17 +300,7 @@ export default function App() {
       {/* External Top Bar & Controls (outside the flipbook, in the same window) */}
       <header className="topbar">
         <div className="brand">
-          <div className="brand__mark" aria-hidden="true">
-            <IconBook width={20} height={20} />
-          </div>
-          <div className="brand__text">
-            <div className="brand__title">
-              {catalogue.issuer} — {catalogue.title}
-            </div>
-            <div className="brand__sub">
-              {catalogue.subtitle} · {catalogue.edition}
-            </div>
-          </div>
+          <img src={logoUrl} alt="Asir Containers" className="brand__logo" />
         </div>
 
         <nav className="toolbar" aria-label="Catalogue controls">
@@ -398,6 +427,8 @@ export default function App() {
         hardcover={false}
         focusGroup={focusGroup}
         onToast={showToast}
+        onCoverReady={() => setCoverLoaded(true)}
+        coverRevealReady={!preloaderVisible}
       />
 
       {/* Floating Page Indicator (bottom-left) */}
@@ -467,6 +498,23 @@ export default function App() {
       {toastMsg && (
         <div className="toast" role="status" aria-live="polite">
           {toastMsg}
+        </div>
+      )}
+
+      {preloaderVisible && (
+        <div
+          className={`preloader ${preloaderFading ? 'preloader--leaving' : ''}`}
+          role="status"
+          aria-live="polite"
+          aria-label="Loading catalogue"
+        >
+          <div className="preloader__card">
+            <img src={logoUrl} alt="Asir Containers" className="preloader__logo" />
+            <div className="preloader__bar" aria-hidden="true">
+              <div className="preloader__fill" style={{ width: `${loadProgress}%` }} />
+            </div>
+            <div className="preloader__meta">Loading · {loadProgress}%</div>
+          </div>
         </div>
       )}
     </div>

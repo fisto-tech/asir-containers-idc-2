@@ -63,6 +63,14 @@ button { font-family: inherit; }
   min-width: 0;
 }
 
+.brand__logo {
+  display: block;
+  height: 30px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+}
+
 .brand__mark {
   width: 30px;
   height: 30px;
@@ -812,7 +820,15 @@ button { font-family: inherit; }
 .svg-page .food-left-to-right,
 .svg-page .food-right-to-left,
 .svg-page .food-product-popup,
-.svg-page .food-icon-popup {
+.svg-page .food-icon-popup,
+.svg-page .lube-heading-reveal,
+.svg-page .lube-normal-reveal,
+.svg-page .lube-circle-popup,
+.svg-page .lube-product-popup,
+.svg-page .lube-content-reveal,
+.svg-page .lube-icon-reveal,
+.svg-page .lube-bottom-image-reveal,
+.svg-page .contact-item-reveal {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -845,7 +861,15 @@ button { font-family: inherit; }
   .page-svg--pending .svg-page .food-left-to-right,
   .page-svg--pending .svg-page .food-right-to-left,
   .page-svg--pending .svg-page .food-product-popup,
-  .page-svg--pending .svg-page .food-icon-popup {
+  .page-svg--pending .svg-page .food-icon-popup,
+  .page-svg--pending .svg-page .lube-heading-reveal,
+  .page-svg--pending .svg-page .lube-normal-reveal,
+  .page-svg--pending .svg-page .lube-circle-popup,
+  .page-svg--pending .svg-page .lube-product-popup,
+  .page-svg--pending .svg-page .lube-content-reveal,
+  .page-svg--pending .svg-page .lube-icon-reveal,
+  .page-svg--pending .svg-page .lube-bottom-image-reveal,
+  .page-svg--pending .svg-page .contact-item-reveal {
     opacity: 0;
   }
 
@@ -939,6 +963,38 @@ button { font-family: inherit; }
 
   .page-svg--reveal .svg-page .food-icon-popup {
     animation: svgHomeCirclePopup var(--rev-dur, 400ms) cubic-bezier(0.22, 1, 0.36, 1) var(--rev-delay, 460ms) both;
+  }
+
+  .page-svg--reveal .svg-page .lube-heading-reveal {
+    animation: svgAboutTopToBottom var(--rev-dur, 460ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rev-delay, 40ms) both;
+  }
+
+  .page-svg--reveal .svg-page .lube-normal-reveal {
+    animation: svgAboutHeadingReveal var(--rev-dur, 440ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rev-delay, 90ms) both;
+  }
+
+  .page-svg--reveal .svg-page .lube-circle-popup {
+    animation: svgHomeCirclePopup var(--rev-dur, 460ms) cubic-bezier(0.22, 1, 0.36, 1) var(--rev-delay, 100ms) both;
+  }
+
+  .page-svg--reveal .svg-page .lube-product-popup {
+    animation: svgHomeCirclePopup var(--rev-dur, 460ms) cubic-bezier(0.22, 1, 0.36, 1) var(--rev-delay, 240ms) both;
+  }
+
+  .page-svg--reveal .svg-page .lube-content-reveal {
+    animation: svgAboutTopToBottom var(--rev-dur, 520ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rev-delay, 480ms) both;
+  }
+
+  .page-svg--reveal .svg-page .lube-icon-reveal {
+    animation: svgAboutBottomIcon var(--rev-dur, 400ms) cubic-bezier(0.22, 1, 0.36, 1) var(--rev-delay, 760ms) both;
+  }
+
+  .page-svg--reveal .svg-page .lube-bottom-image-reveal {
+    animation: svgAboutBottomIcon var(--rev-dur, 460ms) cubic-bezier(0.22, 1, 0.36, 1) var(--rev-delay, 1440ms) both;
+  }
+
+  .page-svg--reveal .svg-page .contact-item-reveal {
+    animation: svgAboutHeadingReveal var(--rev-dur, 480ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rev-delay, 80ms) both;
   }
 }
 
@@ -1391,19 +1447,33 @@ button { font-family: inherit; }
   padding: 24px;
   background: linear-gradient(168deg, #d7e2ee 0%, #c8d6e6 50%, #bacad9 100%);
   animation: fade 200ms ease;
+  transition: opacity 260ms ease;
+}
+.preloader--leaving {
+  opacity: 0;
+  pointer-events: none;
 }
 .preloader__card {
   width: min(320px, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 28px 24px;
+  gap: 16px;
+  padding: 30px 26px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(13, 51, 87, 0.12);
   box-shadow: 0 24px 48px -18px rgba(8, 33, 58, 0.25);
   backdrop-filter: blur(14px);
+}
+.preloader__logo {
+  display: block;
+  width: 176px;
+  height: auto;
+  object-fit: contain;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: preloaderPulse 1.4s ease-in-out infinite;
+  }
 }
 .preloader__icon {
   width: 52px;

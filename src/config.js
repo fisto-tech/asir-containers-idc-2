@@ -12,11 +12,11 @@
  * tablet / phone.
  */
 export const catalogue = {
-  id: 'azure-2026',
-  title: 'Azure Series',
+  id: 'asir-containers-2026',
+  title: 'Product Catalogue',
   subtitle: 'Digital Catalogue 2026',
-  issuer: 'Atlas',
-  edition: 'Volume 01',
+  issuer: 'Asir Containers',
+  edition: '2026',
   link: typeof window !== 'undefined' ? window.location.href : '',
 
   // Reading order = flip order (14 pages total).
@@ -34,7 +34,9 @@ export const catalogue = {
     { src: '/pages/food-container-2.svg', title: 'Food Containers 02' },
     { src: '/pages/food-container-3.svg', title: 'Food Containers 03' },
     { src: '/pages/food-container-4.svg', title: 'Food Containers 04' },
-    { src: '/pages/contactus-last.svg', title: 'Contact' },
+    { src: '/pages/lube-container-1.svg', title: 'Lube Containers 01' },
+    { src: '/pages/lube-container-2.svg', title: 'Lube Containers 02' },
+    { src: '/pages/contact-us-page.svg', title: 'Contact' },
   ],  
 
   /**
@@ -43,7 +45,16 @@ export const catalogue = {
    * Keys starting with `#` jump to a group inside an SVG, e.g.
    *   { label: 'Meridian lamp', page: 4, target: '#p-meridian' }
    */
-  contents: null,
+  contents: [
+    { label: 'Home', page: 0, note: 'Cover · Page 01' },
+    { label: 'About Us', page: 1, note: 'Company profile · Page 02' },
+    { label: 'Table of Content', page: 2, note: 'Overview · Page 03' },
+    { label: 'Paint Containers', page: 3, note: 'Pages 04 – 06' },
+    { label: 'Agro Containers', page: 6, note: 'Pages 07 – 09' },
+    { label: 'Food Containers', page: 9, note: 'Pages 10 – 13' },
+    { label: 'Lube Containers', page: 13, note: 'Pages 14 – 15' },
+    { label: 'Contact Us', page: 15, note: 'Back cover · Page 16' },
+  ],
 };
 
 export const THEME = {

@@ -12,6 +12,8 @@ export default function Flipbook({
   hardcover = false,
   focusGroup,
   onToast,
+  onCoverReady,
+  coverRevealReady = true,
 }) {
   const stageRef = useRef(null);
   const turnContainerRef = useRef(null);
@@ -406,9 +408,16 @@ export default function Flipbook({
                 <SvgPage
                   src={p.src}
                   label={`Page ${idx + 1} — ${p.title}`}
-                  reveal={currentPages.includes(idx)}
-                  pendingReveal={!currentPages.includes(idx)}
+                  reveal={
+                    currentPages.includes(idx) &&
+                    (idx !== 0 || coverRevealReady)
+                  }
+                  pendingReveal={
+                    !currentPages.includes(idx) ||
+                    (idx === 0 && !coverRevealReady)
+                  }
                   revealTrigger={revealCount}
+                  onReady={idx === 0 ? onCoverReady : undefined}
                   onNavigatePage={(pageIndex) => {
                     if (pageIndex >= pages.length) {
                       onToast?.(

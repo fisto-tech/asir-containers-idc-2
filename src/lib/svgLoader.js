@@ -489,6 +489,149 @@ function tagFoodPageReveal(svgEl) {
   svgEl.dataset.revealDuration = String(maxEndMs + 120);
 }
 
+const LUBE_IMAGE_DELAYS = {
+  1: 1440,
+  2: 1580,
+  3: 1720,
+  4: 1860,
+  5: 2000,
+};
+
+/**
+ * Choreographed entrance animations for Lube Container pages (`lube-container-1..2.svg`):
+ *  - `heading` & `logo` reveal cleanly
+ *  - `circle-1..4` popup animation
+ *  - `product-1..4` popup animation (with hover zoom on container image)
+ *  - `content-1..4` top-to-bottom text reveal animation
+ *  - `icons-1..4` one by one reveal animation
+ *  - `image-1..5` one by one reveal across the bottom gallery strip
+ */
+function tagLubePageReveal(svgEl) {
+  const heading = svgEl.querySelector('[data-group-id="heading"]');
+  if (heading) {
+    heading.classList.add('lube-heading-reveal');
+    heading.style.setProperty('--rev-delay', '40ms');
+    heading.style.setProperty('--rev-dur', '460ms');
+  }
+
+  const logo = svgEl.querySelector('[data-group-id="logo"]');
+  if (logo) {
+    logo.classList.add('lube-normal-reveal');
+    logo.style.setProperty('--rev-delay', '90ms');
+    logo.style.setProperty('--rev-dur', '440ms');
+  }
+
+  // Discover item numbers on this page ([1, 2] on page 14, [3, 4] on page 15)
+  const itemNums = [];
+  svgEl.querySelectorAll('[data-group-id]').forEach((el) => {
+    const match = (el.dataset.groupId || '').match(/^product-(\d+)$/);
+    if (match) itemNums.push(Number(match[1]));
+  });
+  itemNums.sort((a, b) => a - b);
+
+  let maxEndMs = 600;
+
+  itemNums.forEach((num, idx) => {
+    const stepOffset = idx * 160;
+
+    // 1. circle-1..4 popup animation
+    const circleEl = svgEl.querySelector(`[data-group-id="circle-${num}"]`);
+    if (circleEl) {
+      const delay = 100 + stepOffset;
+      circleEl.classList.add('lube-circle-popup');
+      circleEl.style.setProperty('--rev-delay', `${delay}ms`);
+      circleEl.style.setProperty('--rev-dur', '460ms');
+      maxEndMs = Math.max(maxEndMs, delay + 460);
+    }
+
+    // 2. product-1..4 popup animation
+    const productEl = svgEl.querySelector(`[data-group-id="product-${num}"]`);
+    if (productEl) {
+      const delay = 240 + stepOffset;
+      productEl.classList.add('lube-product-popup');
+      productEl.style.setProperty('--rev-delay', `${delay}ms`);
+      productEl.style.setProperty('--rev-dur', '460ms');
+      productEl
+        .querySelectorAll('[data-group-id^="image 179"] , :scope > g > rect')
+        .forEach((imgRect) => {
+          imgRect.classList.add('svg-image-hover');
+        });
+      maxEndMs = Math.max(maxEndMs, delay + 460);
+    }
+
+    // 3. content-1..4 top-to-bottom text reveal animation
+    const contentEl = svgEl.querySelector(`[data-group-id="content-${num}"]`);
+    if (contentEl) {
+      const delay = 480 + stepOffset;
+      contentEl.classList.add('lube-content-reveal');
+      contentEl.style.setProperty('--rev-delay', `${delay}ms`);
+      contentEl.style.setProperty('--rev-dur', '520ms');
+      maxEndMs = Math.max(maxEndMs, delay + 520);
+    }
+
+    // 4. icons-1..4 one by one reveal animation
+    const iconsGroup = svgEl.querySelector(`[data-group-id="icons-${num}"]`);
+    if (iconsGroup) {
+      const iconItems = [...iconsGroup.querySelectorAll('g')].filter((g) =>
+        g.querySelector(':scope > [data-group-id^="Group 2999"]')
+      );
+      iconItems.forEach((iconEl, iconIdx) => {
+        const delay = 760 + stepOffset + iconIdx * 90;
+        iconEl.classList.add('lube-icon-reveal');
+        iconEl.style.setProperty('--rev-delay', `${delay}ms`);
+        iconEl.style.setProperty('--rev-dur', '400ms');
+        maxEndMs = Math.max(maxEndMs, delay + 400);
+      });
+    }
+  });
+
+  // 5. image-1..5 reveal one by one
+  svgEl.querySelectorAll('[data-group-id^="image-"]').forEach((imgEl) => {
+    const match = (imgEl.dataset.groupId || '').match(/^image-(\d+)$/);
+    if (!match) return;
+    const imgNum = Number(match[1]);
+    const delay = LUBE_IMAGE_DELAYS[imgNum] ?? 1440 + (imgNum - 1) * 140;
+    imgEl.classList.add('lube-bottom-image-reveal');
+    imgEl.style.setProperty('--rev-delay', `${delay}ms`);
+    imgEl.style.setProperty('--rev-dur', '460ms');
+    maxEndMs = Math.max(maxEndMs, delay + 460);
+  });
+
+  svgEl.dataset.revealDuration = String(maxEndMs + 120);
+}
+
+const CONTACT_SEQUENCE_IDS = [
+  'contact-us',
+  'caption',
+  'name',
+  'phone',
+  'location',
+  'mail-id',
+  'qr-code',
+];
+
+/**
+ * Choreographed one-by-one reveal for the Contact Us page (`contact-us-page.svg`):
+ *  - Only `contact-us`, `caption`, `name`, `phone`, `location`, `mail-id`, `qr-code` animate
+ *  - Background, photo (`Rectangle 131`), arches, and `logo` stay completely static
+ */
+function tagContactPageReveal(svgEl) {
+  let maxEndMs = 500;
+
+  CONTACT_SEQUENCE_IDS.forEach((id, idx) => {
+    const el = svgEl.querySelector(`[data-group-id="${id}"]`);
+    if (!el) return;
+    const delay = 80 + idx * 150;
+    const dur = 480;
+    el.classList.add('contact-item-reveal');
+    el.style.setProperty('--rev-delay', `${delay}ms`);
+    el.style.setProperty('--rev-dur', `${dur}ms`);
+    maxEndMs = Math.max(maxEndMs, delay + dur);
+  });
+
+  svgEl.dataset.revealDuration = String(maxEndMs + 120);
+}
+
 function tagInteractiveAndReveal(svgEl) {
   // 0. Tag page navigation links (page-1 -> 1, page-2 -> 4, page-3 -> 6)
   //    and popup trigger (page-4 -> 3D model coming soon).
@@ -521,6 +664,16 @@ function tagInteractiveAndReveal(svgEl) {
 
   if (svgEl.querySelector('[data-group-id="food"]')) {
     tagFoodPageReveal(svgEl);
+    return;
+  }
+
+  if (svgEl.querySelector('[data-group-id="lube"]')) {
+    tagLubePageReveal(svgEl);
+    return;
+  }
+
+  if (svgEl.querySelector('[data-group-id="Contact us"]')) {
+    tagContactPageReveal(svgEl);
     return;
   }
 
