@@ -15,6 +15,7 @@ export default function ThumbnailsModal({
       title="Page thumbnails"
       subtitle={`${pages.length} pages`}
       labelId="thumbs-title"
+      className="modal--thumbs"
     >
       <div className="thumbs" role="list" aria-label="Page thumbnails">
         {pages.map((p, idx) => {

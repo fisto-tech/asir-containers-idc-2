@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { loadSvg } from '../lib/svgLoader';
+import { getViewer360Url } from '../lib/glbModels';
 
 /**
  * Renders one catalogue page as an inline, live SVG (never rasterised).
@@ -83,6 +84,14 @@ export default function SvgPage({
   }, [src, reveal, revealTrigger, svgReady]);
 
   const handleClick = (e) => {
+    const modelTarget = e.target.closest('[data-model-id]');
+    if (modelTarget) {
+      e.stopPropagation();
+      const url = getViewer360Url(modelTarget.dataset.modelId);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
     const popupTarget = e.target.closest('[data-popup]');
     if (popupTarget) {
       e.stopPropagation();

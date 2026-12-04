@@ -6,6 +6,11 @@
  * reveal animations work for <g> groups, <text>, and buttons.
  */
 
+import {
+  FOOD_PRODUCT_MODELS,
+  LUBE_PRODUCT_MODELS,
+} from './glbModels';
+
 const cache = new Map();
 
 /** Give every id in the document a page-unique prefix so two pages that both
@@ -431,10 +436,15 @@ function tagFoodPageReveal(svgEl) {
     }
 
     const productEl = svgEl.querySelector(`[data-group-id="product-${num}"]`);
+    const modelId = FOOD_PRODUCT_MODELS[num];
     if (productEl) {
       productEl.classList.add('food-product-popup');
       productEl.style.setProperty('--rev-delay', `${rowBase + 110}ms`);
       productEl.style.setProperty('--rev-dur', '460ms');
+      if (modelId) {
+        productEl.dataset.modelId = modelId;
+        productEl.classList.add('svg-360-link');
+      }
       productEl.querySelectorAll(':scope > rect').forEach((imgRect) => {
         imgRect.classList.add('svg-image-hover');
       });
@@ -446,6 +456,10 @@ function tagFoodPageReveal(svgEl) {
       icon360El.classList.add('food-product-popup');
       icon360El.style.setProperty('--rev-delay', `${rowBase + 220}ms`);
       icon360El.style.setProperty('--rev-dur', '420ms');
+      if (modelId) {
+        icon360El.dataset.modelId = modelId;
+        icon360El.classList.add('svg-360-link', 'svg-image-hover');
+      }
       maxEndMs = Math.max(maxEndMs, rowBase + 220 + 420);
     }
 
@@ -546,11 +560,16 @@ function tagLubePageReveal(svgEl) {
 
     // 2. product-1..4 popup animation
     const productEl = svgEl.querySelector(`[data-group-id="product-${num}"]`);
+    const lubeModelId = LUBE_PRODUCT_MODELS[num];
     if (productEl) {
       const delay = 240 + stepOffset;
       productEl.classList.add('lube-product-popup');
       productEl.style.setProperty('--rev-delay', `${delay}ms`);
       productEl.style.setProperty('--rev-dur', '460ms');
+      if (lubeModelId) {
+        productEl.dataset.modelId = lubeModelId;
+        productEl.classList.add('svg-360-link');
+      }
       productEl
         .querySelectorAll('[data-group-id^="image 179"] , :scope > g > rect')
         .forEach((imgRect) => {

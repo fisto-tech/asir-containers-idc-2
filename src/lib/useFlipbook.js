@@ -29,6 +29,11 @@ export function useFlipbook(totalPages, { duration = 860 } = {}) {
   const timer = useRef(null);
   const turnedRef = useRef(turned);
   turnedRef.current = turned;
+  const navigatorRef = useRef(null);
+
+  const registerNavigator = useCallback((fn) => {
+    navigatorRef.current = fn;
+  }, []);
 
   // Preserve reading page when switching between desktop 2-up and mobile/tablet 1-up
   const prevWide = useRef(isWide);
@@ -65,6 +70,17 @@ export function useFlipbook(totalPages, { duration = 860 } = {}) {
       const to = Math.max(0, Math.min(maxTurn, target));
       const from = turnedRef.current;
       if (to === from) return;
+
+      if (navigatorRef.current) {
+        const targetPage = isWide
+          ? to === 0
+            ? 1
+            : (leaves[to - 1]?.back ?? leaves[to]?.front ?? 0) + 1
+          : to + 1;
+        setIsAnimating(true);
+        navigatorRef.current({ type: 'page', page: targetPage, delta: to - from });
+        return;
+      }
 
       const dir = to > from ? 'forward' : 'backward';
       const resolvedCorner =
@@ -151,11 +167,27 @@ export function useFlipbook(totalPages, { duration = 860 } = {}) {
   );
 
   const next = useCallback(
-    (corner = null) => goTo(turnedRef.current + 1, corner),
-    [goTo]
+    (corner = null) => {
+      if (navigatorRef.current) {
+        if (turnedRef.current >= maxTurn) return;
+        setIsAnimating(true);
+        navigatorRef.current({ type: 'next' });
+        return;
+      }
+      goTo(turnedRef.current + 1, corner);
+    },
+    [goTo, maxTurn]
   );
   const prev = useCallback(
-    (corner = null) => goTo(turnedRef.current - 1, corner),
+    (corner = null) => {
+      if (navigatorRef.current) {
+        if (turnedRef.current <= 0) return;
+        setIsAnimating(true);
+        navigatorRef.current({ type: 'prev' });
+        return;
+      }
+      goTo(turnedRef.current - 1, corner);
+    },
     [goTo]
   );
 
@@ -188,13 +220,16 @@ export function useFlipbook(totalPages, { duration = 860 } = {}) {
     (pageIndex) => {
       const targetTurn = resolveTurnForPage(pageIndex);
       clearTimeout(timer.current);
-      if (turnedRef.current !== targetTurn) {
+      const changed = turnedRef.current !== targetTurn;
+      if (changed) {
         turnedRef.current = targetTurn;
         setTurned(targetTurn);
       }
       setAnim(null);
       setIsAnimating(false);
-      setRevealCount((c) => c + 1);
+      if (changed) {
+        setRevealCount((c) => c + 1);
+      }
     },
     [resolveTurnForPage]
   );
@@ -261,6 +296,7 @@ export function useFlipbook(totalPages, { duration = 860 } = {}) {
     goTo,
     goToPage,
     syncPage,
+    registerNavigator,
     getAnimData,
     setAnim,
     setIsAnimating,

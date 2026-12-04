@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { catalogue } from './config';
 import { useFlipbook } from './lib/useFlipbook';
+import { useMediaQuery } from './lib/useMediaQuery';
 import { registerInlineSvg } from './lib/svgLoader';
 import Flipbook from './components/Flipbook';
 import ContentsModal from './components/ContentsModal';
 import ThumbnailsModal from './components/ThumbnailsModal';
 import ShareModal from './components/ShareModal';
 import logoUrl from './logo.svg';
+import bgmUrl from './audio-background.mp3';
 import {
   IconMenu,
   IconGrid,
@@ -34,6 +36,7 @@ export default function App() {
   const [bgmOn, setBgmOn] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const bgmRef = useRef(null);
+  const userToggledBgmRef = useRef(false);
   const [autoplay, setAutoplay] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [focusGroup, setFocusGroup] = useState(null);
@@ -47,6 +50,20 @@ export default function App() {
   const toastTimer = useRef(null);
 
   const flip = useFlipbook(pages.length, { duration: 860 });
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isMobile = useMediaQuery('(max-width: 767px)');
+
+  useEffect(() => {
+    if (!isDesktop && thumbsOpen) {
+      setThumbsOpen(false);
+    }
+  }, [isDesktop, thumbsOpen]);
+
+  useEffect(() => {
+    if (!isMobile) return;
+    if (autoplay) setAutoplay(false);
+    if (zoom !== 1) setZoom(1);
+  }, [isMobile, autoplay, zoom]);
 
   useEffect(() => {
     if (coverLoaded) return;
@@ -97,37 +114,54 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const audio = new Audio('/bgm.mp3');
+    const audio = new Audio(bgmUrl);
     audio.loop = true;
     audio.volume = 0.35;
     bgmRef.current = audio;
 
     let unlocked = false;
+    const syncState = () => setBgmOn(!audio.paused);
+    audio.addEventListener('play', syncState);
+    audio.addEventListener('pause', syncState);
+    audio.addEventListener('ended', syncState);
+
     const tryPlay = () => {
       audio
         .play()
         .then(() => {
           unlocked = true;
-          setBgmOn(true);
+          syncState();
         })
         .catch(() => {
-          setBgmOn(false);
+          syncState();
         });
     };
 
     tryPlay();
 
-    const onFirstGesture = () => {
-      if (!unlocked) tryPlay();
+    const cleanupGestureListeners = () => {
       window.removeEventListener('pointerdown', onFirstGesture);
       window.removeEventListener('keydown', onFirstGesture);
     };
-    window.addEventListener('pointerdown', onFirstGesture, { once: true });
-    window.addEventListener('keydown', onFirstGesture, { once: true });
+
+    const onFirstGesture = (e) => {
+      if (e?.target?.closest?.('[data-bgm-toggle]')) {
+        cleanupGestureListeners();
+        return;
+      }
+      if (!unlocked && !userToggledBgmRef.current) {
+        tryPlay();
+      }
+      cleanupGestureListeners();
+    };
+    window.addEventListener('pointerdown', onFirstGesture);
+    window.addEventListener('keydown', onFirstGesture);
 
     return () => {
-      window.removeEventListener('pointerdown', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
+      cleanupGestureListeners();
+      audio.removeEventListener('play', syncState);
+      audio.removeEventListener('pause', syncState);
+      audio.removeEventListener('ended', syncState);
       audio.pause();
       bgmRef.current = null;
     };
@@ -136,7 +170,8 @@ export default function App() {
   const toggleBgm = useCallback(() => {
     const audio = bgmRef.current;
     if (!audio) return;
-    if (bgmOn) {
+    userToggledBgmRef.current = true;
+    if (!audio.paused) {
       audio.pause();
       setBgmOn(false);
     } else {
@@ -145,10 +180,10 @@ export default function App() {
         .then(() => setBgmOn(true))
         .catch(() => {
           setBgmOn(false);
-          showToast('Add public/bgm.mp3 for background music');
+          showToast('Unable to play background music');
         });
     }
-  }, [bgmOn, showToast]);
+  }, [showToast]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -310,100 +345,107 @@ export default function App() {
             onClick={() => setTocOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={tocOpen}
+            aria-label="Table of contents"
             title="Table of contents"
           >
             <IconMenu />
-            <span className="tool__label">Contents</span>
           </button>
 
-          <button
-            type="button"
-            className="tool"
-            onClick={() => setThumbsOpen(true)}
-            aria-haspopup="dialog"
-            aria-expanded={thumbsOpen}
-            title="Page thumbnails"
-          >
-            <IconGrid />
-            <span className="tool__label">Thumbnails</span>
-          </button>
+          {isDesktop && (
+            <button
+              type="button"
+              className="tool"
+              onClick={() => setThumbsOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={thumbsOpen}
+              aria-label="Page thumbnails"
+              title="Page thumbnails"
+            >
+              <IconGrid />
+            </button>
+          )}
 
-          <button
-            type="button"
-            className="tool"
-            aria-pressed={autoplay}
-            onClick={() => {
-              setAutoplay((a) => {
-                const nextState = !a;
-                showToast(nextState ? 'Autoplay enabled' : 'Autoplay paused');
-                return nextState;
-              });
-            }}
-            title={autoplay ? 'Pause autoplay' : 'Start autoplay'}
-          >
-            {autoplay ? <IconPause /> : <IconPlay />}
-            <span className="tool__label">
-              {autoplay ? 'Autoplay On' : 'Autoplay'}
-            </span>
-          </button>
+          {!isMobile && (
+            <>
+              <button
+                type="button"
+                className="tool"
+                aria-pressed={autoplay}
+                onClick={() => {
+                  setAutoplay((a) => {
+                    const nextState = !a;
+                    showToast(nextState ? 'Autoplay enabled' : 'Autoplay paused');
+                    return nextState;
+                  });
+                }}
+                aria-label={autoplay ? 'Pause autoplay' : 'Start autoplay'}
+                title={autoplay ? 'Pause autoplay' : 'Start autoplay'}
+              >
+                {autoplay ? <IconPause /> : <IconPlay />}
+              </button>
+
+              <div className="tool-divider" aria-hidden="true" />
+
+              <button
+                type="button"
+                className="tool"
+                onClick={zoomOut}
+                disabled={zoom <= ZOOM_MIN}
+                aria-label="Zoom out"
+                title="Zoom out (-)"
+              >
+                <IconZoomOut />
+              </button>
+
+              <button
+                type="button"
+                className="tool zoom-readout"
+                onClick={resetZoom}
+                title="Reset zoom (0)"
+                aria-label={`Current zoom ${Math.round(zoom * 100)} percent. Click to reset.`}
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+
+              <button
+                type="button"
+                className="tool"
+                onClick={zoomIn}
+                disabled={zoom >= ZOOM_MAX}
+                aria-label="Zoom in"
+                title="Zoom in (+)"
+              >
+                <IconZoomIn />
+              </button>
+            </>
+          )}
 
           <div className="tool-divider" aria-hidden="true" />
 
           <button
             type="button"
             className="tool"
-            onClick={zoomOut}
-            disabled={zoom <= ZOOM_MIN}
-            aria-label="Zoom out"
-            title="Zoom out (-)"
-          >
-            <IconZoomOut />
-          </button>
-
-          <button
-            type="button"
-            className="tool zoom-readout"
-            onClick={resetZoom}
-            title="Reset zoom (0)"
-            aria-label={`Current zoom ${Math.round(zoom * 100)} percent. Click to reset.`}
-          >
-            {Math.round(zoom * 100)}%
-          </button>
-
-          <button
-            type="button"
-            className="tool"
-            onClick={zoomIn}
-            disabled={zoom >= ZOOM_MAX}
-            aria-label="Zoom in"
-            title="Zoom in (+)"
-          >
-            <IconZoomIn />
-          </button>
-
-          <div className="tool-divider" aria-hidden="true" />
-
-          <button
-            type="button"
-            className="tool"
+            data-bgm-toggle="true"
             onClick={toggleBgm}
             aria-pressed={bgmOn}
+            aria-label={bgmOn ? 'Mute background music' : 'Play background music'}
             title={bgmOn ? 'Mute background music' : 'Play background music'}
           >
             {bgmOn ? <IconVolumeOn /> : <IconVolumeOff />}
-            <span className="tool__label">BGM</span>
           </button>
 
-          <button
-            type="button"
-            className="tool"
-            onClick={toggleFullscreen}
-            aria-pressed={isFullscreen}
-            title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-          >
-            {isFullscreen ? <IconExitFullscreen /> : <IconFullscreen />}
-            <span className="tool__label">{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
-          </button>
+          {!isMobile && (
+            <button
+              type="button"
+              className="tool"
+              onClick={toggleFullscreen}
+              aria-pressed={isFullscreen}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+            >
+              {isFullscreen ? <IconExitFullscreen /> : <IconFullscreen />}
+            </button>
+          )}
 
           <button
             type="button"
@@ -411,10 +453,10 @@ export default function App() {
             onClick={() => setShareOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={shareOpen}
+            aria-label="Share catalogue"
             title="Share catalogue"
           >
             <IconShare />
-            <span className="tool__label">Share</span>
           </button>
         </nav>
       </header>
@@ -473,9 +515,9 @@ export default function App() {
         onSelect={handleSelectToc}
       />
 
-      {/* Thumbnails Popup Modal */}
+      {/* Thumbnails Popup Modal (Desktop only) */}
       <ThumbnailsModal
-        open={thumbsOpen}
+        open={isDesktop && thumbsOpen}
         onClose={() => setThumbsOpen(false)}
         pages={pages}
         currentPages={flip.currentPages}
@@ -508,12 +550,15 @@ export default function App() {
           aria-live="polite"
           aria-label="Loading catalogue"
         >
-          <div className="preloader__card">
-            <img src={logoUrl} alt="Asir Containers" className="preloader__logo" />
-            <div className="preloader__bar" aria-hidden="true">
+          <div className="preloader__stage">
+            <div className="preloader__emblem">
+              <span className="preloader__halo" aria-hidden="true" />
+              <img src={logoUrl} alt="Asir Containers" className="preloader__logo" />
+            </div>
+            <div className="preloader__track" aria-hidden="true">
               <div className="preloader__fill" style={{ width: `${loadProgress}%` }} />
             </div>
-            <div className="preloader__meta">Loading · {loadProgress}%</div>
+            <div className="preloader__meta">{loadProgress}%</div>
           </div>
         </div>
       )}

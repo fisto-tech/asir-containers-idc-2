@@ -1,54 +1,95 @@
 import React from 'react';
 
 const base = {
-  width: 18,
-  height: 18,
+  width: 19,
+  height: 19,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.7,
+  strokeWidth: 1.85,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
+  'aria-hidden': true,
 };
 
 export const IconMenu = (p) => (
-  <svg {...base} {...p}><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+  <svg {...base} {...p}>
+    <rect x="4" y="3.5" width="16" height="17" rx="2.5" fill="currentColor" fillOpacity="0.14" />
+    <path d="M8.5 3.5v17" />
+    <path d="M11.5 8h5.5M11.5 12h5.5M11.5 16h3.5" />
+    <circle cx="6.25" cy="8" r="0.85" fill="currentColor" stroke="none" />
+    <circle cx="6.25" cy="12" r="0.85" fill="currentColor" stroke="none" />
+    <circle cx="6.25" cy="16" r="0.85" fill="currentColor" stroke="none" />
+  </svg>
 );
 
 export const IconPlay = (p) => (
-  <svg {...base} {...p}><path d="M7 4.8v14.4l12-7.2-12-7.2Z" fill="currentColor" stroke="none" /></svg>
+  <svg {...base} {...p}>
+    <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+    <path d="M19.5 4.2v3.1h-3.1" />
+    <path d="M10.3 9.2 15.3 12l-5 2.8V9.2Z" fill="currentColor" stroke="none" />
+  </svg>
 );
 
 export const IconPause = (p) => (
-  <svg {...base} {...p}><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none" /></svg>
+  <svg {...base} {...p}>
+    <rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor" fillOpacity="0.16" />
+    <rect x="9" y="8.4" width="2.2" height="7.2" rx="1" fill="currentColor" stroke="none" />
+    <rect x="12.8" y="8.4" width="2.2" height="7.2" rx="1" fill="currentColor" stroke="none" />
+  </svg>
 );
 
 export const IconZoomIn = (p) => (
-  <svg {...base} {...p}><circle cx="11" cy="11" r="6.5" /><path d="M11 8.5v5M8.5 11h5M16 16l4 4" /></svg>
+  <svg {...base} {...p}>
+    <rect x="4" y="4" width="12.5" height="12.5" rx="4" fill="currentColor" fillOpacity="0.14" />
+    <path d="M10.25 7.8v4.9M7.8 10.25h4.9M15.4 15.4 20 20" />
+  </svg>
 );
 
 export const IconZoomOut = (p) => (
-  <svg {...base} {...p}><circle cx="11" cy="11" r="6.5" /><path d="M8.5 11h5M16 16l4 4" /></svg>
+  <svg {...base} {...p}>
+    <rect x="4" y="4" width="12.5" height="12.5" rx="4" fill="currentColor" fillOpacity="0.14" />
+    <path d="M7.8 10.25h4.9M15.4 15.4 20 20" />
+  </svg>
 );
 
 export const IconVolumeOn = (p) => (
-  <svg {...base} {...p}><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" /></svg>
+  <svg {...base} {...p}>
+    <path d="M9.5 17V6.2l9-1.7v10.8" />
+    <circle cx="7" cy="17" r="2.5" fill="currentColor" fillOpacity="0.22" />
+    <circle cx="16" cy="15.3" r="2.5" fill="currentColor" fillOpacity="0.22" />
+    <path d="M9.5 9.5 18.5 7.8" />
+  </svg>
 );
 
 export const IconVolumeOff = (p) => (
-  <svg {...base} {...p}><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="m16 9 5 6M21 9l-5 6" /></svg>
+  <svg {...base} {...p}>
+    <path d="M9.5 17V6.2l9-1.7v10.8" />
+    <circle cx="7" cy="17" r="2.5" fill="currentColor" fillOpacity="0.12" />
+    <circle cx="16" cy="15.3" r="2.5" fill="currentColor" fillOpacity="0.12" />
+    <path d="M4 4.5 20 19.5" />
+  </svg>
 );
 
 export const IconFullscreen = (p) => (
-  <svg {...base} {...p}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+  <svg {...base} {...p}>
+    <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fillOpacity="0.12" />
+    <path d="M14 7.5h2.5V10M10 16.5H7.5V14M16.5 7.5 13 11M7.5 16.5 11 13" />
+  </svg>
 );
 
 export const IconExitFullscreen = (p) => (
-  <svg {...base} {...p}><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+  <svg {...base} {...p}>
+    <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fillOpacity="0.12" />
+    <path d="M13 10.5h3.5M13 10.5V7M11 13.5H7.5M11 13.5V17" />
+  </svg>
 );
 
 export const IconShare = (p) => (
-  <svg {...base} {...p}><circle cx="17.5" cy="5.5" r="2.6" /><circle cx="6.5" cy="12" r="2.6" /><circle cx="17.5" cy="18.5" r="2.6" /><path d="M9 10.8l6-3.6M9 13.2l6 3.6" /></svg>
+  <svg {...base} {...p}>
+    <path d="M12 14.5V4.2m0 0-3.6 3.6M12 4.2l3.6 3.6" />
+    <path d="M5 12.5v5.3A2.2 2.2 0 0 0 7.2 20h9.6a2.2 2.2 0 0 0 2.2-2.2v-5.3" />
+  </svg>
 );
 
 export const IconClose = (p) => (
@@ -56,11 +97,17 @@ export const IconClose = (p) => (
 );
 
 export const IconArrowLeft = (p) => (
-  <svg {...base} {...p}><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+  <svg {...base} {...p}>
+    <path d="m14.5 6.5-5.5 5.5 5.5 5.5" />
+    <path d="M10 12h8" strokeOpacity="0.6" />
+  </svg>
 );
 
 export const IconArrowRight = (p) => (
-  <svg {...base} {...p}><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg>
+  <svg {...base} {...p}>
+    <path d="m9.5 6.5 5.5 5.5-5.5 5.5" />
+    <path d="M6 12h8" strokeOpacity="0.6" />
+  </svg>
 );
 
 export const IconCopy = (p) => (
@@ -84,7 +131,14 @@ export const IconUpload = (p) => (
 );
 
 export const IconGrid = (p) => (
-  <svg {...base} {...p}><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" /></svg>
+  <svg {...base} {...p}>
+    <rect x="3.5" y="4" width="4.4" height="6.6" rx="1.1" fill="currentColor" fillOpacity="0.2" />
+    <rect x="9.8" y="4" width="4.4" height="6.6" rx="1.1" />
+    <rect x="16.1" y="4" width="4.4" height="6.6" rx="1.1" fill="currentColor" fillOpacity="0.2" />
+    <rect x="3.5" y="13.4" width="4.4" height="6.6" rx="1.1" />
+    <rect x="9.8" y="13.4" width="4.4" height="6.6" rx="1.1" fill="currentColor" fillOpacity="0.2" />
+    <rect x="16.1" y="13.4" width="4.4" height="6.6" rx="1.1" />
+  </svg>
 );
 
 export const IconMusic = (p) => (

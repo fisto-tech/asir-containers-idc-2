@@ -2,7 +2,16 @@ import React, { useEffect, useRef } from 'react';
 import { IconClose } from './icons';
 
 /** Focus-trapping, ESC-closing dialog. */
-export default function Modal({ open, onClose, title, subtitle, children, labelId = 'modal-title' }) {
+export default function Modal({
+  open,
+  onClose,
+  title,
+  subtitle,
+  children,
+  labelId = 'modal-title',
+  overlayClassName = '',
+  className = '',
+}) {
   const panelRef = useRef(null);
   const lastFocus = useRef(null);
 
@@ -55,9 +64,12 @@ export default function Modal({ open, onClose, title, subtitle, children, labelI
   if (!open) return null;
 
   return (
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className={`overlay ${overlayClassName}`.trim()}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
-        className="modal"
+        className={`modal ${className}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelId}

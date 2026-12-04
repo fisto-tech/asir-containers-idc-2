@@ -1,16 +1,18 @@
 import React from 'react';
 import Modal from './Modal';
+import { IconArrowRight } from './icons';
 
 export default function ContentsModal({ open, onClose, entries, currentPages, onSelect }) {
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Table of contents"
-      subtitle={`${entries.length} sections`}
+      title="Contents"
       labelId="toc-title"
+      overlayClassName="overlay--toc"
+      className="modal--toc"
     >
-      <nav className="toc" aria-label="Catalogue sections">
+      <nav className="toc toc--compact" aria-label="Catalogue sections">
         {entries.map((entry) => {
           const active = currentPages.includes(entry.page);
           return (
@@ -24,13 +26,12 @@ export default function ContentsModal({ open, onClose, entries, currentPages, on
               }}
             >
               <span className="toc__num">{String(entry.page + 1).padStart(2, '0')}</span>
-              <span>
+              <span className="toc__info">
                 <span className="toc__name">{entry.label}</span>
-                <div className="toc__meta">
-                  {entry.note || `Page ${entry.page + 1}`}
-                </div>
               </span>
-              <span aria-hidden="true" style={{ color: '#9dbdd8', fontSize: 16 }}>→</span>
+              <span className="toc__chevron" aria-hidden="true">
+                <IconArrowRight width={14} height={14} />
+              </span>
             </button>
           );
         })}
