@@ -72,16 +72,20 @@ export const IconVolumeOff = (p) => (
 );
 
 export const IconFullscreen = (p) => (
-  <svg {...base} {...p}>
-    <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fillOpacity="0.12" />
-    <path d="M14 7.5h2.5V10M10 16.5H7.5V14M16.5 7.5 13 11M7.5 16.5 11 13" />
+  <svg {...base} strokeWidth={2.15} {...p}>
+    <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9" />
+    <path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9" />
+    <path d="M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15" />
+    <path d="M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" />
   </svg>
 );
 
 export const IconExitFullscreen = (p) => (
-  <svg {...base} {...p}>
-    <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fillOpacity="0.12" />
-    <path d="M13 10.5h3.5M13 10.5V7M11 13.5H7.5M11 13.5V17" />
+  <svg {...base} strokeWidth={2.15} {...p}>
+    <path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4" />
+    <path d="M15 4v3.5A1.5 1.5 0 0 0 16.5 9H20" />
+    <path d="M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20" />
+    <path d="M20 15h-3.5a1.5 1.5 0 0 0-1.5 1.5V20" />
   </svg>
 );
 
@@ -89,6 +93,37 @@ export const IconShare = (p) => (
   <svg {...base} {...p}>
     <path d="M12 14.5V4.2m0 0-3.6 3.6M12 4.2l3.6 3.6" />
     <path d="M5 12.5v5.3A2.2 2.2 0 0 0 7.2 20h9.6a2.2 2.2 0 0 0 2.2-2.2v-5.3" />
+  </svg>
+);
+
+export const Icon360 = (p) => (
+  <svg
+    width={46}
+    height={28}
+    viewBox="0 0 46 28"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.65"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    {...p}
+  >
+    <text
+      x="23"
+      y="13"
+      textAnchor="middle"
+      fill="currentColor"
+      stroke="none"
+      fontSize="11"
+      fontWeight="700"
+      fontFamily="inherit"
+      letterSpacing="0.03em"
+    >
+      360°
+    </text>
+    <path d="M9.5 14.8C5.4 16 3 17.7 3 19.6c0 2.9 9 5.2 20 5.2 10.6 0 19.3-2.1 19.9-4.9.4-1.8-1.9-3.5-5.9-4.7" />
+    <path d="m25.8 22.3-3.2 2.5 3.3 2.2" />
   </svg>
 );
 

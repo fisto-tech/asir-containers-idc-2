@@ -133,6 +133,22 @@ export const LUBE_PRODUCT_MODELS = {
   4: 'liter-5',
 };
 
+export const PAINT_PRODUCT_MODELS = {
+  '500ml': 'liter-500ml',
+  '1ltr-a': 'liter-1',
+  '1ltr-b': 'liter-1',
+  '1ltrb': 'liter-1',
+  '4ltr': 'liter-4',
+  '10ltr': 'liter-10',
+  '20ltr-a': 'liter-20',
+  '20ltr-b': 'liter-20',
+  '1kg': 'kg-1',
+  '2kg': 'kg-2',
+  '5kg': 'kg-5',
+  '10kg': 'kg-10',
+  '20kg': 'kg-20',
+};
+
 export function getGlbModel(modelId) {
   return GLB_MODELS[modelId] || GLB_MODEL_LIST[0];
 }

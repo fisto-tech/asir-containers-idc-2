@@ -91,7 +91,10 @@ export default function Flipbook({
     const start = cornerClickRef.current;
     cornerClickRef.current = null;
     if (!start || !turnContainerRef.current) return;
-    if (e.target.closest?.('[data-go-to-page], [data-popup], [data-model-id]')) return;
+    if (
+      e.target.closest?.('[data-go-to-page], [data-popup], [data-model-id], [data-contact-href]')
+    )
+      return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
 
     const rect = turnContainerRef.current.getBoundingClientRect();
@@ -182,7 +185,10 @@ export default function Flipbook({
     const start = cornerClickRef.current;
     cornerClickRef.current = null;
     if (!start || !turnContainerRef.current) return;
-    if (e.target.closest?.('[data-go-to-page], [data-popup], [data-model-id]')) return;
+    if (
+      e.target.closest?.('[data-go-to-page], [data-popup], [data-model-id], [data-contact-href]')
+    )
+      return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
 
     const rect = turnContainerRef.current.getBoundingClientRect();
@@ -264,7 +270,10 @@ export default function Flipbook({
     const start = cornerClickRef.current;
     cornerClickRef.current = null;
     if (!start || !turnContainerRef.current) return;
-    if (e.target.closest?.('[data-go-to-page], [data-popup], [data-model-id]')) return;
+    if (
+      e.target.closest?.('[data-go-to-page], [data-popup], [data-model-id], [data-contact-href]')
+    )
+      return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
 
     const rect = turnContainerRef.current.getBoundingClientRect();
@@ -342,7 +351,10 @@ export default function Flipbook({
     const start = cornerClickRef.current;
     cornerClickRef.current = null;
     if (!start || !turnContainerRef.current) return;
-    if (e.target.closest?.('[data-go-to-page], [data-popup], [data-model-id]')) return;
+    if (
+      e.target.closest?.('[data-go-to-page], [data-popup], [data-model-id], [data-contact-href]')
+    )
+      return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
 
     const rect = turnContainerRef.current.getBoundingClientRect();

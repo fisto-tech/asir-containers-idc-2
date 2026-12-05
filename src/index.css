@@ -822,6 +822,15 @@ button { font-family: inherit; }
   cursor: pointer;
   pointer-events: bounding-box;
 }
+.svg-page .svg-contact-link {
+  cursor: pointer;
+  pointer-events: bounding-box;
+  touch-action: manipulation;
+  transition: opacity 160ms ease;
+}
+.svg-page .svg-contact-link:hover {
+  opacity: 0.72;
+}
 
 .svg-page .hotspot--focus {
   animation: hotspotPulse 1.4s ease-out;
@@ -871,6 +880,10 @@ button { font-family: inherit; }
 .svg-page .lube-content-reveal,
 .svg-page .lube-icon-reveal,
 .svg-page .lube-bottom-image-reveal,
+.svg-page .paint-heading-reveal,
+.svg-page .paint-normal-reveal,
+.svg-page .paint-card-reveal,
+.svg-page .paint-product-popup,
 .svg-page .contact-item-reveal {
   transform-box: fill-box;
   transform-origin: center;
@@ -912,6 +925,10 @@ button { font-family: inherit; }
   .page-svg--pending .svg-page .lube-content-reveal,
   .page-svg--pending .svg-page .lube-icon-reveal,
   .page-svg--pending .svg-page .lube-bottom-image-reveal,
+  .page-svg--pending .svg-page .paint-heading-reveal,
+  .page-svg--pending .svg-page .paint-normal-reveal,
+  .page-svg--pending .svg-page .paint-card-reveal,
+  .page-svg--pending .svg-page .paint-product-popup,
   .page-svg--pending .svg-page .contact-item-reveal {
     opacity: 0;
   }
@@ -1034,6 +1051,22 @@ button { font-family: inherit; }
 
   .page-svg--reveal .svg-page .lube-bottom-image-reveal {
     animation: svgAboutBottomIcon var(--rev-dur, 460ms) cubic-bezier(0.22, 1, 0.36, 1) var(--rev-delay, 1440ms) both;
+  }
+
+  .page-svg--reveal .svg-page .paint-heading-reveal {
+    animation: svgAboutTopToBottom var(--rev-dur, 460ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rev-delay, 40ms) both;
+  }
+
+  .page-svg--reveal .svg-page .paint-normal-reveal {
+    animation: svgAboutHeadingReveal var(--rev-dur, 420ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rev-delay, 80ms) both;
+  }
+
+  .page-svg--reveal .svg-page .paint-card-reveal {
+    animation: svgAboutTopToBottom var(--rev-dur, 460ms) cubic-bezier(0.16, 1, 0.3, 1) var(--rev-delay, 120ms) both;
+  }
+
+  .page-svg--reveal .svg-page .paint-product-popup {
+    animation: svgHomeCirclePopup var(--rev-dur, 440ms) cubic-bezier(0.22, 1, 0.36, 1) var(--rev-delay, 220ms) both;
   }
 
   .page-svg--reveal .svg-page .contact-item-reveal {
@@ -1979,10 +2012,110 @@ button { font-family: inherit; }
   text-overflow: ellipsis;
 }
 
+.viewer360__badge-360 {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+  transition: color 200ms ease;
+}
+
+.viewer360--light .viewer360__badge-360 {
+  color: #0b2740;
+}
+
 .viewer360__actions {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.viewer360__autoplay-btn {
+  position: fixed;
+  left: clamp(16px, 3vw, 34px);
+  bottom: 16px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 170ms ease, border-color 170ms ease, color 170ms ease, transform 170ms ease;
+}
+
+.viewer360__autoplay-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.viewer360__autoplay-btn--on {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.viewer360__switch {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  transition: background 180ms ease;
+  flex: none;
+}
+
+.viewer360__autoplay-btn--on .viewer360__switch {
+  background: #38bdf8;
+}
+
+.viewer360__switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 180ms ease;
+}
+
+.viewer360__autoplay-btn--on .viewer360__switch-thumb {
+  transform: translateX(12px);
+}
+
+.viewer360--light .viewer360__autoplay-btn {
+  border-color: rgba(11, 39, 64, 0.2);
+  background: rgba(11, 39, 64, 0.08);
+  color: #0b2740;
+}
+
+.viewer360--light .viewer360__autoplay-btn--on {
+  background: rgba(13, 63, 130, 0.14);
+  border-color: rgba(13, 63, 130, 0.35);
+}
+
+.viewer360--light .viewer360__switch {
+  background: rgba(11, 39, 64, 0.25);
+}
+
+.viewer360--light .viewer360__autoplay-btn--on .viewer360__switch {
+  background: #0d3f82;
 }
 
 .viewer360__corner-picker {
@@ -2028,9 +2161,9 @@ button { font-family: inherit; }
   width: 38px;
   height: 38px;
   padding: 0;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
   cursor: pointer;
   backdrop-filter: blur(12px);
@@ -2285,17 +2418,30 @@ button { font-family: inherit; }
     max-width: 100%;
     order: 3;
     width: 100%;
+    flex-direction: column;
     justify-content: center;
+    gap: 4px;
     padding-top: 2px;
+  }
+  .viewer360__badge-360 {
+    position: static;
+    transform: none;
   }
   .viewer360__hint {
     left: 16px;
-    right: 64px;
-    bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+    right: 16px;
+    bottom: max(56px, calc(env(safe-area-inset-bottom) + 50px));
     transform: none;
-    text-align: left;
+    text-align: center;
     font-size: 11px;
     white-space: normal;
+  }
+  .viewer360__autoplay-btn {
+    left: 16px;
+    bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
+    height: 32px;
+    padding: 0 10px 0 7px;
+    font-size: 11.5px;
   }
   .viewer360__corner-picker {
     right: 16px;

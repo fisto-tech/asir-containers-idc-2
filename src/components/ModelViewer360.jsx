@@ -7,6 +7,7 @@ import {
   IconFullscreen,
   IconExitFullscreen,
   IconArrowLeft,
+  Icon360,
 } from './icons';
 
 const DEFAULT_ORBIT = '0deg 72deg auto';
@@ -25,6 +26,7 @@ function isLightHex(hex) {
 export default function ModelViewer360({ initialModelId }) {
   const activeModel = getGlbModel(initialModelId);
   const [bgColor, setBgColor] = useState(DEFAULT_BG_COLOR);
+  const [autoRotate, setAutoRotate] = useState(true);
   const [progress, setProgress] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -94,6 +96,12 @@ export default function ModelViewer360({ initialModelId }) {
     };
   }, [activeModel.glbPath]);
 
+  useEffect(() => {
+    const el = viewerRef.current;
+    if (!el) return;
+    el.autoRotate = autoRotate;
+  }, [autoRotate, activeModel.glbPath]);
+
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
       stageRef.current?.requestFullscreen?.().catch(() => {});
@@ -126,6 +134,9 @@ export default function ModelViewer360({ initialModelId }) {
 
         <div className="viewer360__info">
           <h1 className="viewer360__title">{activeModel.title}</h1>
+          <span className="viewer360__badge-360" aria-hidden="true">
+            <Icon360 />
+          </span>
         </div>
 
         <nav className="viewer360__actions" aria-label="360 viewer controls">
@@ -190,7 +201,7 @@ export default function ModelViewer360({ initialModelId }) {
               display: 'block',
             }}
             camera-controls
-            auto-rotate
+            auto-rotate={autoRotate || undefined}
             auto-rotate-delay="0"
             rotation-per-second="24deg"
             interaction-prompt="auto"
@@ -206,6 +217,22 @@ export default function ModelViewer360({ initialModelId }) {
             touch-action="pan-y"
             loading="eager"
           />
+
+          <button
+            type="button"
+            className={`viewer360__autoplay-btn ${
+              autoRotate ? 'viewer360__autoplay-btn--on' : ''
+            }`}
+            onClick={() => setAutoRotate((v) => !v)}
+            aria-pressed={autoRotate}
+            aria-label={autoRotate ? 'Turn off autoplay rotation' : 'Turn on autoplay rotation'}
+            title={autoRotate ? 'Autoplay: On' : 'Autoplay: Off'}
+          >
+            <span className="viewer360__switch" aria-hidden="true">
+              <span className="viewer360__switch-thumb" />
+            </span>
+            <span className="viewer360__autoplay-label">Autoplay</span>
+          </button>
 
           <div className="viewer360__hint" aria-hidden="true">
             Drag to rotate 360° · Scroll or pinch to zoom

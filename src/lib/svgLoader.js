@@ -9,6 +9,7 @@
 import {
   FOOD_PRODUCT_MODELS,
   LUBE_PRODUCT_MODELS,
+  PAINT_PRODUCT_MODELS,
 } from './glbModels';
 
 const cache = new Map();
@@ -629,10 +630,18 @@ const CONTACT_SEQUENCE_IDS = [
   'qr-code',
 ];
 
+const CONTACT_PHONE_PRIMARY = 'tel:+919080647468';
+const CONTACT_PHONE_SECONDARY = 'tel:+919443126302';
+const CONTACT_EMAIL = 'mailto:asircontainers@gmail.com';
+const CONTACT_LOCATION_URL =
+  'https://www.google.com/maps/search/?api=1&query=' +
+  encodeURIComponent('Asir Containers, 1/734-C1, Pallapatti Road, Thiruthangal, Sivakasi 626 130');
+
 /**
  * Choreographed one-by-one reveal for the Contact Us page (`contact-us-page.svg`):
  *  - Only `contact-us`, `caption`, `name`, `phone`, `location`, `mail-id`, `qr-code` animate
  *  - Background, photo (`Rectangle 131`), arches, and `logo` stay completely static
+ *  - Wires `phone`, `location`, and `mail-id` for desktop click & mobile tap
  */
 function tagContactPageReveal(svgEl) {
   let maxEndMs = 500;
@@ -646,6 +655,134 @@ function tagContactPageReveal(svgEl) {
     el.style.setProperty('--rev-delay', `${delay}ms`);
     el.style.setProperty('--rev-dur', `${dur}ms`);
     maxEndMs = Math.max(maxEndMs, delay + dur);
+  });
+
+  const phoneGroup = svgEl.querySelector('[data-group-id="phone"]');
+  if (phoneGroup) {
+    const primaryNum = phoneGroup.querySelector('[data-group-id="+91 90806 47468"]');
+    const secondaryNum = phoneGroup.querySelector('[data-group-id="+91 94431 26302"]');
+    const callIcon = phoneGroup.querySelector('[data-group-id="famicons:call"]');
+    if (primaryNum) {
+      primaryNum.dataset.contactHref = CONTACT_PHONE_PRIMARY;
+      primaryNum.classList.add('svg-contact-link');
+    }
+    if (secondaryNum) {
+      secondaryNum.dataset.contactHref = CONTACT_PHONE_SECONDARY;
+      secondaryNum.classList.add('svg-contact-link');
+    }
+    if (callIcon) {
+      callIcon.dataset.contactHref = CONTACT_PHONE_PRIMARY;
+      callIcon.classList.add('svg-contact-link');
+    }
+  }
+
+  const locationGroup = svgEl.querySelector('[data-group-id="location"]');
+  if (locationGroup) {
+    locationGroup.dataset.contactHref = CONTACT_LOCATION_URL;
+    locationGroup.classList.add('svg-contact-link');
+  }
+
+  const mailGroup = svgEl.querySelector('[data-group-id="mail-id"]');
+  if (mailGroup) {
+    mailGroup.dataset.contactHref = CONTACT_EMAIL;
+    mailGroup.classList.add('svg-contact-link');
+  }
+
+  svgEl.dataset.revealDuration = String(maxEndMs + 120);
+}
+
+const PAINT_COLUMN_KEYS = [
+  ['500ml'],
+  ['1ltr-a'],
+  ['1ltr-b', '1ltrb'],
+  ['4ltr'],
+  ['10ltr'],
+  ['20ltr-a'],
+  ['20ltr-b'],
+  ['1kg'],
+  ['2kg'],
+  ['5kg'],
+  ['10kg'],
+  ['20kg'],
+];
+
+/**
+ * Choreographed entrance animations and 360° viewer links for Paint Container pages (`paint-container-1..3.svg`):
+ *  - `heading` & `logo` reveal cleanly
+ *  - Column cards (`500ml`, `1ltr-a`, `1ltr-b`/`1ltrb`, `4ltr`, `10ltr`, `20ltr-a`, `20ltr-b`, `1kg`, `2kg`, `5kg`, `10kg`, `20kg`)
+ *    reveal one by one when the page becomes active
+ *  - Product images (`*-product`) & paired `360-icon*` pop up, scale cleanly on hover (no shadow), and open the 360° viewer tab
+ */
+function tagPaintPageReveal(svgEl) {
+  const heading = svgEl.querySelector('[data-group-id="heading"]');
+  if (heading) {
+    heading.classList.add('paint-heading-reveal');
+    heading.style.setProperty('--rev-delay', '40ms');
+    heading.style.setProperty('--rev-dur', '460ms');
+  }
+
+  const logo = svgEl.querySelector('[data-group-id="logo"]');
+  if (logo) {
+    logo.classList.add('paint-normal-reveal');
+    logo.style.setProperty('--rev-delay', '80ms');
+    logo.style.setProperty('--rev-dur', '420ms');
+  }
+
+  const activeCols = [];
+  PAINT_COLUMN_KEYS.forEach((aliases) => {
+    for (const key of aliases) {
+      const cardEl = svgEl.querySelector(`[data-group-id="${key}"]`);
+      if (cardEl) {
+        activeCols.push({ key, cardEl });
+        break;
+      }
+    }
+  });
+
+  // Pair 360-icon* elements left-to-right with the 4 product columns on this page
+  const icons360 = [...svgEl.querySelectorAll('[data-group-id^="360-icon"]')].sort(
+    (a, b) =>
+      parseFloat(a.getAttribute('x') || '0') -
+      parseFloat(b.getAttribute('x') || '0')
+  );
+
+  let maxEndMs = 540;
+
+  activeCols.forEach(({ key, cardEl }, colIdx) => {
+    const colBase = 120 + colIdx * 220;
+    const modelId = PAINT_PRODUCT_MODELS[key];
+
+    cardEl.classList.add('paint-card-reveal');
+    cardEl.style.setProperty('--rev-delay', `${colBase}ms`);
+    cardEl.style.setProperty('--rev-dur', '460ms');
+    maxEndMs = Math.max(maxEndMs, colBase + 460);
+
+    const productEl = svgEl.querySelector(`[data-group-id="${key}-product"]`);
+    if (productEl) {
+      productEl.classList.add('paint-product-popup');
+      productEl.style.setProperty('--rev-delay', `${colBase + 100}ms`);
+      productEl.style.setProperty('--rev-dur', '440ms');
+      if (modelId) {
+        productEl.dataset.modelId = modelId;
+        productEl.classList.add('svg-360-link');
+      }
+      productEl.querySelectorAll(':scope > rect').forEach((imgRect) => {
+        imgRect.classList.add('svg-image-hover');
+      });
+      maxEndMs = Math.max(maxEndMs, colBase + 100 + 440);
+    }
+
+    const icon360El = icons360[colIdx];
+    if (icon360El) {
+      icon360El.classList.add('paint-product-popup');
+      icon360El.style.setProperty('--rev-delay', `${colBase + 180}ms`);
+      icon360El.style.setProperty('--rev-dur', '400ms');
+      if (modelId) {
+        icon360El.dataset.modelId = modelId;
+        icon360El.classList.add('svg-360-link', 'svg-image-hover');
+      }
+      maxEndMs = Math.max(maxEndMs, colBase + 180 + 400);
+    }
   });
 
   svgEl.dataset.revealDuration = String(maxEndMs + 120);
@@ -673,6 +810,15 @@ function tagInteractiveAndReveal(svgEl) {
 
   if (svgEl.querySelector('[data-group-id="About us"]')) {
     tagAboutPageReveal(svgEl);
+    return;
+  }
+
+  if (
+    svgEl.querySelector(
+      '[data-group-id="500ml"], [data-group-id="10ltr"], [data-group-id="2kg"]'
+    )
+  ) {
+    tagPaintPageReveal(svgEl);
     return;
   }
 
