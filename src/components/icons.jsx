@@ -91,8 +91,17 @@ export const IconExitFullscreen = (p) => (
 
 export const IconShare = (p) => (
   <svg {...base} {...p}>
-    <path d="M12 14.5V4.2m0 0-3.6 3.6M12 4.2l3.6 3.6" />
-    <path d="M5 12.5v5.3A2.2 2.2 0 0 0 7.2 20h9.6a2.2 2.2 0 0 0 2.2-2.2v-5.3" />
+    <circle cx="18" cy="5.5" r="2.75" fill="currentColor" fillOpacity="0.16" />
+    <circle cx="6" cy="12" r="2.75" fill="currentColor" fillOpacity="0.16" />
+    <circle cx="18" cy="18.5" r="2.75" fill="currentColor" fillOpacity="0.16" />
+    <path d="m8.4 13.3 7.2 3.9M15.6 6.8l-7.2 3.9" />
+  </svg>
+);
+
+export const IconDownload = (p) => (
+  <svg {...base} {...p}>
+    <path d="M12 4.2v10.3m0 0-3.8-3.8M12 14.5l3.8-3.8" />
+    <path d="M5 14.5v3.3A2.2 2.2 0 0 0 7.2 20h9.6a2.2 2.2 0 0 0 2.2-2.2v-3.3" />
   </svg>
 );
 

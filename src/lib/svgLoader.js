@@ -7,6 +7,7 @@
  */
 
 import {
+  AGRO_PRODUCT_MODELS,
   FOOD_PRODUCT_MODELS,
   LUBE_PRODUCT_MODELS,
   PAINT_PRODUCT_MODELS,
@@ -706,14 +707,35 @@ const PAINT_COLUMN_KEYS = [
   ['20kg'],
 ];
 
+const AGRO_COLUMN_KEYS = [
+  ['500ml'],
+  ['1ltr-a'],
+  ['1ltr-b', '1ltrb'],
+  ['4ltr'],
+  ['5ltr'],
+  ['10ltr'],
+  ['20ltr-a', '20-ltr-a'],
+  ['20ltr-b', '20-ltr-b'],
+  ['10kg'],
+  ['20kg'],
+];
+
+function findByAliases(svgEl, aliases, suffix = '') {
+  for (const alias of aliases) {
+    const el = svgEl.querySelector(`[data-group-id="${alias}${suffix}"]`);
+    if (el) return { alias, el };
+  }
+  return null;
+}
+
 /**
- * Choreographed entrance animations and 360° viewer links for Paint Container pages (`paint-container-1..3.svg`):
- *  - `heading` & `logo` reveal cleanly
- *  - Column cards (`500ml`, `1ltr-a`, `1ltr-b`/`1ltrb`, `4ltr`, `10ltr`, `20ltr-a`, `20ltr-b`, `1kg`, `2kg`, `5kg`, `10kg`, `20kg`)
- *    reveal one by one when the page becomes active
- *  - Product images (`*-product`) & paired `360-icon*` pop up, scale cleanly on hover (no shadow), and open the 360° viewer tab
+ * Shared choreographed entrance animation & 360° viewer linking for column/card product pages
+ * (Paint Container pages and Agro Container pages).
  */
-function tagPaintPageReveal(svgEl) {
+function tagColumnCatalogReveal(
+  svgEl,
+  { columnKeys, modelMap, iconSortAttr = 'x', includeFixed360Rects = false }
+) {
   const heading = svgEl.querySelector('[data-group-id="heading"]');
   if (heading) {
     heading.classList.add('paint-heading-reveal');
@@ -728,36 +750,40 @@ function tagPaintPageReveal(svgEl) {
     logo.style.setProperty('--rev-dur', '420ms');
   }
 
-  const activeCols = [];
-  PAINT_COLUMN_KEYS.forEach((aliases) => {
-    for (const key of aliases) {
-      const cardEl = svgEl.querySelector(`[data-group-id="${key}"]`);
-      if (cardEl) {
-        activeCols.push({ key, cardEl });
-        break;
-      }
+  const activeItems = [];
+  columnKeys.forEach((aliases) => {
+    const matched = findByAliases(svgEl, aliases);
+    if (matched) {
+      activeItems.push({ aliases, key: matched.alias, cardEl: matched.el });
     }
   });
 
-  // Pair 360-icon* elements left-to-right with the 4 product columns on this page
-  const icons360 = [...svgEl.querySelectorAll('[data-group-id^="360-icon"]')].sort(
+  const iconSet = new Set(svgEl.querySelectorAll('[data-group-id^="360-icon"]'));
+  if (includeFixed360Rects) {
+    svgEl.querySelectorAll('rect[width="40"][height="26"]').forEach((el) => {
+      iconSet.add(el);
+    });
+  }
+  const icons360 = [...iconSet].sort(
     (a, b) =>
-      parseFloat(a.getAttribute('x') || '0') -
-      parseFloat(b.getAttribute('x') || '0')
+      parseFloat(a.getAttribute(iconSortAttr) || '0') -
+      parseFloat(b.getAttribute(iconSortAttr) || '0')
   );
 
   let maxEndMs = 540;
 
-  activeCols.forEach(({ key, cardEl }, colIdx) => {
+  activeItems.forEach(({ aliases, key, cardEl }, colIdx) => {
     const colBase = 120 + colIdx * 220;
-    const modelId = PAINT_PRODUCT_MODELS[key];
+    const modelId =
+      modelMap[key] || aliases.map((alias) => modelMap[alias]).find(Boolean);
 
     cardEl.classList.add('paint-card-reveal');
     cardEl.style.setProperty('--rev-delay', `${colBase}ms`);
     cardEl.style.setProperty('--rev-dur', '460ms');
     maxEndMs = Math.max(maxEndMs, colBase + 460);
 
-    const productEl = svgEl.querySelector(`[data-group-id="${key}-product"]`);
+    const productMatch = findByAliases(svgEl, aliases, '-product');
+    const productEl = productMatch?.el;
     if (productEl) {
       productEl.classList.add('paint-product-popup');
       productEl.style.setProperty('--rev-delay', `${colBase + 100}ms`);
@@ -788,6 +814,37 @@ function tagPaintPageReveal(svgEl) {
   svgEl.dataset.revealDuration = String(maxEndMs + 120);
 }
 
+/**
+ * Choreographed entrance animations and 360° viewer links for Paint Container pages (`paint-container-1..3.svg`):
+ *  - `heading` & `logo` reveal cleanly
+ *  - Column cards (`500ml`, `1ltr-a`, `1ltr-b`/`1ltrb`, `4ltr`, `10ltr`, `20ltr-a`, `20ltr-b`, `1kg`, `2kg`, `5kg`, `10kg`, `20kg`)
+ *    reveal one by one when the page becomes active
+ *  - Product images (`*-product`) & paired `360-icon*` pop up, scale cleanly on hover (no shadow), and open the 360° viewer tab
+ */
+function tagPaintPageReveal(svgEl) {
+  tagColumnCatalogReveal(svgEl, {
+    columnKeys: PAINT_COLUMN_KEYS,
+    modelMap: PAINT_PRODUCT_MODELS,
+    iconSortAttr: 'x',
+  });
+}
+
+/**
+ * Choreographed entrance animations and 360° viewer links for Agro Container pages (`agro-container-1..3.svg`):
+ *  - `heading` & `logo` reveal cleanly
+ *  - Cards (`500ml`, `1ltr-a`, `1ltr-b`/`1ltrb`, `4ltr`, `5ltr`, `10ltr`, `20ltr-a`/`20-ltr-a`, `20ltr-b`/`20-ltr-b`, `10kg`, `20kg`)
+ *    reveal one by one when the page becomes active
+ *  - Product images (`*-product`) & paired 360° icons pop up, scale cleanly on hover (no shadow), and open the 360° viewer tab
+ */
+function tagAgroPageReveal(svgEl) {
+  tagColumnCatalogReveal(svgEl, {
+    columnKeys: AGRO_COLUMN_KEYS,
+    modelMap: AGRO_PRODUCT_MODELS,
+    iconSortAttr: 'y',
+    includeFixed360Rects: true,
+  });
+}
+
 function tagInteractiveAndReveal(svgEl) {
   // 0. Tag page navigation links (page-1 -> 1, page-2 -> 4, page-3 -> 6)
   //    and popup trigger (page-4 -> 3D model coming soon).
@@ -810,6 +867,11 @@ function tagInteractiveAndReveal(svgEl) {
 
   if (svgEl.querySelector('[data-group-id="About us"]')) {
     tagAboutPageReveal(svgEl);
+    return;
+  }
+
+  if (svgEl.querySelector('[data-group-id="ago"]')) {
+    tagAgroPageReveal(svgEl);
     return;
   }
 

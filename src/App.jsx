@@ -9,6 +9,7 @@ import ThumbnailsModal from './components/ThumbnailsModal';
 import ShareModal from './components/ShareModal';
 import logoUrl from './logo.svg';
 import bgmUrl from './audio-background.mp3';
+import cataloguePdfUrl from './Asir-Container-IDC.pdf';
 import {
   IconMenu,
   IconGrid,
@@ -17,6 +18,7 @@ import {
   IconZoomIn,
   IconZoomOut,
   IconShare,
+  IconDownload,
   IconVolumeOn,
   IconVolumeOff,
   IconFullscreen,
@@ -446,6 +448,17 @@ export default function App() {
               {isFullscreen ? <IconExitFullscreen /> : <IconFullscreen />}
             </button>
           )}
+
+          <a
+            href={cataloguePdfUrl}
+            download="Asir-Container-IDC.pdf"
+            className="tool"
+            aria-label="Download PDF catalogue"
+            title="Download PDF catalogue"
+            style={{ textDecoration: 'none' }}
+          >
+            <IconDownload />
+          </a>
 
           <button
             type="button"

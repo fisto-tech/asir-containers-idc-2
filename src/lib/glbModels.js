@@ -149,6 +149,22 @@ export const PAINT_PRODUCT_MODELS = {
   '20kg': 'kg-20',
 };
 
+export const AGRO_PRODUCT_MODELS = {
+  '500ml': 'liter-500ml',
+  '1ltr-a': 'liter-1',
+  '1ltr-b': 'liter-1',
+  '1ltrb': 'liter-1',
+  '4ltr': 'liter-4',
+  '5ltr': 'liter-5',
+  '10ltr': 'liter-10',
+  '20ltr-a': 'liter-20',
+  '20-ltr-a': 'liter-20',
+  '20ltr-b': 'liter-20',
+  '20-ltr-b': 'liter-20',
+  '10kg': 'kg-10',
+  '20kg': 'kg-20',
+};
+
 export function getGlbModel(modelId) {
   return GLB_MODELS[modelId] || GLB_MODEL_LIST[0];
 }
