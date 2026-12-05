@@ -1282,6 +1282,10 @@ button { font-family: inherit; }
     width: 42px;
     height: 42px;
   }
+  .navbtn:hover:not(:disabled),
+  .navbtn:active:not(:disabled) {
+    transform: none;
+  }
   .navbtn--prev { left: calc(50% - 52px); }
   .navbtn--next { right: calc(50% - 52px); }
 }
