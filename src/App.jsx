@@ -3,6 +3,7 @@ import { catalogue } from './config';
 import { useFlipbook } from './lib/useFlipbook';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { registerInlineSvg } from './lib/svgLoader';
+import { playSectionAudio, stopSectionAudio } from './lib/sectionAudio';
 import Flipbook from './components/Flipbook';
 import ContentsModal from './components/ContentsModal';
 import ThumbnailsModal from './components/ThumbnailsModal';
@@ -107,7 +108,10 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToastMsg(null), 2600);
   }, []);
 
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  useEffect(() => () => {
+    clearTimeout(toastTimer.current);
+    stopSectionAudio();
+  }, []);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -267,6 +271,7 @@ export default function App() {
 
   const handleSelectToc = (entry) => {
     setAutoplay(false);
+    playSectionAudio(entry.page);
     flip.goToPage(entry.page);
     if (entry.target) {
       setFocusGroup(entry.target);
@@ -484,6 +489,7 @@ export default function App() {
         onToast={showToast}
         onCoverReady={() => setCoverLoaded(true)}
         coverRevealReady={!preloaderVisible}
+        onSectionNavigate={playSectionAudio}
       />
 
       {/* Floating Page Indicator (bottom-left) */}

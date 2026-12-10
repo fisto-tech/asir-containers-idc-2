@@ -14,6 +14,7 @@ export default function Flipbook({
   onToast,
   onCoverReady,
   coverRevealReady = true,
+  onSectionNavigate,
 }) {
   const stageRef = useRef(null);
   const turnContainerRef = useRef(null);
@@ -462,6 +463,7 @@ export default function Flipbook({
                       );
                       return;
                     }
+                    onSectionNavigate?.(pageIndex);
                     flip.goToPage(pageIndex);
                   }}
                   onOpenPopup={() => setPopupOpen(true)}
