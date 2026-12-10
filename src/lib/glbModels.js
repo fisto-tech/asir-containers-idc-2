@@ -127,10 +127,12 @@ export const FOOD_PRODUCT_MODELS = {
 };
 
 export const LUBE_PRODUCT_MODELS = {
-  1: 'kg-2',
-  2: 'kg-5',
-  3: 'kg-20',
-  4: 'liter-5',
+  1: 'liter-15',
+  2: 'liter-15',
+  3: 'liter-5',
+  4: 'kg-5',
+  5: 'kg-2',
+  6: 'liter-1',
 };
 
 export const PAINT_PRODUCT_MODELS = {
@@ -140,13 +142,24 @@ export const PAINT_PRODUCT_MODELS = {
   '1ltrb': 'liter-1',
   '4ltr': 'liter-4',
   '10ltr': 'liter-10',
+  '10ltr-t': 'liter-10',
+  '10-ltr-t': 'liter-10',
+  '10ltr-p': 'liter-10',
+  '10-ltr-p': 'liter-10',
   '20ltr-a': 'liter-20',
   '20ltr-b': 'liter-20',
+  '20ltr-t-a': 'liter-20',
+  '20ltr-p-a': 'liter-20',
+  '20ltr-t-b': 'liter-20',
+  '20ltr-p-b': 'liter-20',
   '1kg': 'kg-1',
   '2kg': 'kg-2',
   '5kg': 'kg-5',
   '10kg': 'kg-10',
+  '10kg-t': 'kg-10',
   '20kg': 'kg-20',
+  '20kg-t': 'kg-20',
+  '20kg-p': 'kg-20',
 };
 
 export const AGRO_PRODUCT_MODELS = {
@@ -157,11 +170,17 @@ export const AGRO_PRODUCT_MODELS = {
   '4ltr': 'liter-4',
   '5ltr': 'liter-5',
   '10ltr': 'liter-10',
+  '10ltr-p': 'liter-10',
   '20ltr-a': 'liter-20',
   '20-ltr-a': 'liter-20',
+  '20ltr-p-a': 'liter-20',
   '20ltr-b': 'liter-20',
   '20-ltr-b': 'liter-20',
+  '20ltr-p-b': 'liter-20',
+  '2kg': 'kg-2',
+  '5kg': 'kg-5',
   '10kg': 'kg-10',
+  '10kg-p': 'kg-10',
   '20kg': 'kg-20',
 };
 

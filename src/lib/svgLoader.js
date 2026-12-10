@@ -307,28 +307,28 @@ const TOC_ITEMS = [
     productId: 'product-1',
     directionClass: 'toc-left-to-right',
     delay: 260,
-    pageIndex: 3, // Page 04
+    pageIndex: 3, // Page 04 (Paint Containers 01)
   },
   {
     contentIds: ['content-2'],
     productId: 'product-2',
     directionClass: 'toc-right-to-left',
     delay: 560,
-    pageIndex: 6, // Page 07
+    pageIndex: 7, // Page 08 (Agro Containers 01)
   },
   {
     contentIds: ['content-3'],
     productId: 'product-3',
     directionClass: 'toc-left-to-right',
     delay: 860,
-    pageIndex: 9, // Page 10
+    pageIndex: 9, // Page 10 (Food Containers 01)
   },
   {
     contentIds: ['content-4', 'Frame 1321318466_4'],
     productId: 'product-4',
     directionClass: 'toc-right-to-left',
     delay: 1160,
-    pageIndex: 13, // Page 14
+    pageIndex: 11, // Page 12 (Lube Containers 01)
   },
 ];
 
@@ -337,9 +337,9 @@ const TOC_ITEMS = [
  *  - `heading` reveals top-to-bottom
  *  - `logo` reveals normally
  *  - `content-1` & `product-1` reveal left-to-right  -> navigates to Page 04
- *  - `content-2` & `product-2` reveal right-to-left  -> navigates to Page 07
+ *  - `content-2` & `product-2` reveal right-to-left  -> navigates to Page 08
  *  - `content-3` & `product-3` reveal left-to-right  -> navigates to Page 10
- *  - `content-4` & `product-4` reveal right-to-left  -> navigates to Page 14
+ *  - `content-4` & `product-4` reveal right-to-left  -> navigates to Page 12
  */
 function tagTocPageReveal(svgEl) {
   const heading = svgEl.querySelector('[data-group-id="heading"]');
@@ -447,9 +447,11 @@ function tagFoodPageReveal(svgEl) {
         productEl.dataset.modelId = modelId;
         productEl.classList.add('svg-360-link');
       }
-      productEl.querySelectorAll(':scope > rect').forEach((imgRect) => {
-        imgRect.classList.add('svg-image-hover');
-      });
+      productEl
+        .querySelectorAll(':scope > rect, [data-group-id^="image 179"]')
+        .forEach((imgRect) => {
+          imgRect.classList.add('svg-image-hover');
+        });
       maxEndMs = Math.max(maxEndMs, rowBase + 110 + 460);
     }
 
@@ -513,13 +515,82 @@ const LUBE_IMAGE_DELAYS = {
   5: 2000,
 };
 
+function staggerSpecRow(rowEl, rowDelay, textClass, iconClass = 'lube-icon-reveal') {
+  let localMaxEnd = rowDelay;
+  const iconBadge = rowEl.querySelector(':scope > [data-group-id^="Group 2999"]');
+  if (iconBadge) {
+    iconBadge.classList.add(iconClass);
+    iconBadge.style.setProperty('--rev-delay', `${rowDelay}ms`);
+    iconBadge.style.setProperty('--rev-dur', '360ms');
+    localMaxEnd = Math.max(localMaxEnd, rowDelay + 360);
+
+    [...rowEl.children].forEach((sub) => {
+      if (sub === iconBadge) return;
+      sub.classList.add(textClass);
+      sub.style.setProperty('--rev-delay', `${rowDelay + 35}ms`);
+      sub.style.setProperty('--rev-dur', '360ms');
+      localMaxEnd = Math.max(localMaxEnd, rowDelay + 35 + 360);
+    });
+  } else {
+    rowEl.classList.add(textClass);
+    rowEl.style.setProperty('--rev-delay', `${rowDelay}ms`);
+    rowEl.style.setProperty('--rev-dur', '360ms');
+    localMaxEnd = Math.max(localMaxEnd, rowDelay + 360);
+  }
+  return localMaxEnd;
+}
+
+function staggerLubeContent(contentEl, baseDelay) {
+  const specsEl = contentEl.querySelector(':scope > [data-group-id^="Frame 1321318730"]');
+  const headerChildren = [...contentEl.children].filter((child) => child !== specsEl);
+
+  if (!specsEl && !headerChildren.length) {
+    contentEl.classList.add('lube-content-reveal');
+    contentEl.style.setProperty('--rev-delay', `${baseDelay}ms`);
+    contentEl.style.setProperty('--rev-dur', '520ms');
+    return baseDelay + 520;
+  }
+
+  let localMaxEnd = baseDelay;
+  headerChildren.forEach((child, idx) => {
+    const delay = baseDelay + idx * 65;
+    const dur = child.tagName.toLowerCase() === 'path' ? 300 : 400;
+    child.classList.add('lube-content-reveal');
+    child.style.setProperty('--rev-delay', `${delay}ms`);
+    child.style.setProperty('--rev-dur', `${dur}ms`);
+    localMaxEnd = Math.max(localMaxEnd, delay + dur);
+  });
+
+  if (specsEl) {
+    const specBase = baseDelay + headerChildren.length * 65 + 40;
+    let specIdx = 0;
+    [...specsEl.children].forEach((child) => {
+      if (child.tagName.toLowerCase() === 'g') {
+        const rowDelay = specBase + specIdx * 75;
+        localMaxEnd = Math.max(
+          localMaxEnd,
+          staggerSpecRow(child, rowDelay, 'lube-content-reveal', 'lube-icon-reveal')
+        );
+        specIdx += 1;
+      } else {
+        const divDelay = specBase + Math.max(0, specIdx - 1) * 75 + 45;
+        child.classList.add('lube-content-reveal');
+        child.style.setProperty('--rev-delay', `${divDelay}ms`);
+        child.style.setProperty('--rev-dur', '300ms');
+        localMaxEnd = Math.max(localMaxEnd, divDelay + 300);
+      }
+    });
+  }
+
+  return localMaxEnd;
+}
+
 /**
  * Choreographed entrance animations for Lube Container pages (`lube-container-1..2.svg`):
  *  - `heading` & `logo` reveal cleanly
- *  - `circle-1..4` popup animation
- *  - `product-1..4` popup animation (with hover zoom on container image)
- *  - `content-1..4` top-to-bottom text reveal animation
- *  - `icons-1..4` one by one reveal animation
+ *  - `circle-1..6` popup animation
+ *  - `product-1..6` popup animation (with hover zoom on container image & 360° click)
+ *  - `content-1..6` one by one text & spec icon reveal animation
  *  - `image-1..5` one by one reveal across the bottom gallery strip
  */
 function tagLubePageReveal(svgEl) {
@@ -537,20 +608,20 @@ function tagLubePageReveal(svgEl) {
     logo.style.setProperty('--rev-dur', '440ms');
   }
 
-  // Discover item numbers on this page ([1, 2] on page 14, [3, 4] on page 15)
-  const itemNums = [];
+  // Discover item numbers on this page ([1, 2, 3] on page 1, [4, 5, 6] on page 2)
+  const itemSet = new Set();
   svgEl.querySelectorAll('[data-group-id]').forEach((el) => {
-    const match = (el.dataset.groupId || '').match(/^product-(\d+)$/);
-    if (match) itemNums.push(Number(match[1]));
+    const match = (el.dataset.groupId || '').match(/^content-(\d+)$/);
+    if (match) itemSet.add(Number(match[1]));
   });
-  itemNums.sort((a, b) => a - b);
+  const itemNums = [...itemSet].sort((a, b) => a - b);
 
   let maxEndMs = 600;
 
   itemNums.forEach((num, idx) => {
-    const stepOffset = idx * 160;
+    const stepOffset = idx * 180;
 
-    // 1. circle-1..4 popup animation
+    // 1. circle-1..6 popup animation
     const circleEl = svgEl.querySelector(`[data-group-id="circle-${num}"]`);
     if (circleEl) {
       const delay = 100 + stepOffset;
@@ -560,11 +631,11 @@ function tagLubePageReveal(svgEl) {
       maxEndMs = Math.max(maxEndMs, delay + 460);
     }
 
-    // 2. product-1..4 popup animation
+    // 2. product-1..6 popup animation + 360° viewer trigger & hover zoom (no shadow)
     const productEl = svgEl.querySelector(`[data-group-id="product-${num}"]`);
     const lubeModelId = LUBE_PRODUCT_MODELS[num];
     if (productEl) {
-      const delay = 240 + stepOffset;
+      const delay = 220 + stepOffset;
       productEl.classList.add('lube-product-popup');
       productEl.style.setProperty('--rev-delay', `${delay}ms`);
       productEl.style.setProperty('--rev-dur', '460ms');
@@ -573,24 +644,20 @@ function tagLubePageReveal(svgEl) {
         productEl.classList.add('svg-360-link');
       }
       productEl
-        .querySelectorAll('[data-group-id^="image 179"] , :scope > g > rect')
+        .querySelectorAll(':scope > g rect, :scope > rect')
         .forEach((imgRect) => {
           imgRect.classList.add('svg-image-hover');
         });
       maxEndMs = Math.max(maxEndMs, delay + 460);
     }
 
-    // 3. content-1..4 top-to-bottom text reveal animation
+    // 3. content-1..6 one-by-one text & icon reveal animation
     const contentEl = svgEl.querySelector(`[data-group-id="content-${num}"]`);
     if (contentEl) {
-      const delay = 480 + stepOffset;
-      contentEl.classList.add('lube-content-reveal');
-      contentEl.style.setProperty('--rev-delay', `${delay}ms`);
-      contentEl.style.setProperty('--rev-dur', '520ms');
-      maxEndMs = Math.max(maxEndMs, delay + 520);
+      maxEndMs = Math.max(maxEndMs, staggerLubeContent(contentEl, 340 + stepOffset));
     }
 
-    // 4. icons-1..4 one by one reveal animation
+    // 4. legacy icons-1..N fallback if present outside content-N
     const iconsGroup = svgEl.querySelector(`[data-group-id="icons-${num}"]`);
     if (iconsGroup) {
       const iconItems = [...iconsGroup.querySelectorAll('g')].filter((g) =>
@@ -693,26 +760,45 @@ function tagContactPageReveal(svgEl) {
 }
 
 const PAINT_COLUMN_KEYS = [
-  ['500ml'],
-  ['1ltr-a'],
-  ['1ltr-b', '1ltrb'],
-  ['4ltr'],
-  ['10ltr'],
-  ['20ltr-a'],
-  ['20ltr-b'],
-  ['1kg'],
-  ['2kg'],
-  ['5kg'],
-  ['10kg'],
-  ['20kg'],
+  { cards: ['500ml'] },
+  { cards: ['1ltr-a'] },
+  { cards: ['1ltr-b', '1ltrb'] },
+  { cards: ['4ltr'] },
+  { cards: ['10ltr'] },
+  { cards: ['10ltr-t', '10-ltr-t'], products: ['10ltr-t-product', '10-ltr-t-product'] },
+  { cards: ['10ltr-p', '10-ltr-p'], products: ['10ltr-p-product', '10-ltr-p-product'] },
+  { cards: ['20ltr-a'] },
+  { cards: ['20ltr-b'] },
+  { cards: ['20ltr-t-a'] },
+  { cards: ['20ltr-p-a'] },
+  { cards: ['20ltr-t-b'] },
+  { cards: ['20ltr-p-b'] },
+  { cards: ['10kg-t'], products: ['10kg-t-product', '10kg-product'] },
+  { cards: ['1kg'] },
+  { cards: ['2kg'] },
+  { cards: ['5kg'] },
+  { cards: ['10kg'] },
+  { cards: ['20kg-t'], products: ['20kg-t-product', '20kg-p-product'] },
+  { cards: ['20kg-p'], products: ['20kg-p-product', '20kg-p-product_2'] },
+  { cards: ['20kg'] },
 ];
 
+const PAINT_CARD_SELECTOR = PAINT_COLUMN_KEYS.flatMap((entry) =>
+  (Array.isArray(entry) ? entry : entry.cards).map((id) => `[data-group-id="${id}"]`)
+).join(', ');
+
 const AGRO_COLUMN_KEYS = [
+  { cards: ['20ltr-p-a'] },
+  { cards: ['20ltr-p-b'] },
+  { cards: ['10ltr-p'] },
+  { cards: ['5ltr'], products: ['5ltr-product', '5-ltr-product', '5-ltr'] },
+  { cards: ['10kg-p'] },
+  { cards: ['5kg'] },
+  { cards: ['2kg'], products: ['2kg-product', '2kg_2'] },
   ['500ml'],
   ['1ltr-a'],
   ['1ltr-b', '1ltrb'],
   ['4ltr'],
-  ['5ltr'],
   ['10ltr'],
   ['20ltr-a', '20-ltr-a'],
   ['20ltr-b', '20-ltr-b'],
@@ -720,21 +806,75 @@ const AGRO_COLUMN_KEYS = [
   ['20kg'],
 ];
 
-function findByAliases(svgEl, aliases, suffix = '') {
+function findByAliases(svgEl, aliases, suffix = '', skipEls = null) {
   for (const alias of aliases) {
     const el = svgEl.querySelector(`[data-group-id="${alias}${suffix}"]`);
-    if (el) return { alias, el };
+    if (el && !skipEls?.has(el)) return { alias, el };
   }
   return null;
 }
 
+function staggerPaintCardContents(cardEl, colBase) {
+  const titleEl = cardEl.querySelector(':scope > [data-group-id^="Frame 1321318583"]');
+  const codeEl = cardEl.querySelector(':scope > [data-group-id^="Frame 1321318653"]');
+  const captionEl = cardEl.querySelector(':scope > [data-group-id^="Frame 1321318643"]');
+  const specsEl = cardEl.querySelector(':scope > [data-group-id^="Frame 1321318609"]');
+
+  if (!titleEl && !specsEl) {
+    cardEl.classList.add('paint-card-reveal');
+    cardEl.style.setProperty('--rev-delay', `${colBase}ms`);
+    cardEl.style.setProperty('--rev-dur', '460ms');
+    return colBase + 460;
+  }
+
+  let localMaxEnd = colBase + 380;
+  const headerParts = [titleEl, codeEl, captionEl].filter(Boolean);
+  headerParts.forEach((el, idx) => {
+    const delay = colBase + idx * 65;
+    const dur = 380;
+    el.classList.add('paint-normal-reveal');
+    el.style.setProperty('--rev-delay', `${delay}ms`);
+    el.style.setProperty('--rev-dur', `${dur}ms`);
+    localMaxEnd = Math.max(localMaxEnd, delay + dur);
+  });
+
+  if (specsEl) {
+    let specIdx = 0;
+    const specBase = colBase + headerParts.length * 65;
+    [...specsEl.children].forEach((child) => {
+      if (child.tagName.toLowerCase() === 'g') {
+        const rowDelay = specBase + specIdx * 75;
+        localMaxEnd = Math.max(
+          localMaxEnd,
+          staggerSpecRow(child, rowDelay, 'paint-normal-reveal', 'lube-icon-reveal')
+        );
+        specIdx += 1;
+      } else {
+        const divDelay = specBase + Math.max(0, specIdx - 1) * 75 + 45;
+        child.classList.add('paint-normal-reveal');
+        child.style.setProperty('--rev-delay', `${divDelay}ms`);
+        child.style.setProperty('--rev-dur', '300ms');
+        localMaxEnd = Math.max(localMaxEnd, divDelay + 300);
+      }
+    });
+  }
+
+  return localMaxEnd;
+}
+
 /**
- * Shared choreographed entrance animation & 360° viewer linking for column/card product pages
+ * Shared choreographed entrance animation & 360° viewer links for column/card product pages
  * (Paint Container pages and Agro Container pages).
  */
 function tagColumnCatalogReveal(
   svgEl,
-  { columnKeys, modelMap, iconSortAttr = 'x', includeFixed360Rects = false }
+  {
+    columnKeys,
+    modelMap,
+    iconSortAttr = 'x',
+    includeFixed360Rects = false,
+    revealInsideItems = false,
+  }
 ) {
   const heading = svgEl.querySelector('[data-group-id="heading"]');
   if (heading) {
@@ -751,10 +891,19 @@ function tagColumnCatalogReveal(
   }
 
   const activeItems = [];
-  columnKeys.forEach((aliases) => {
+  columnKeys.forEach((entry) => {
+    const aliases = Array.isArray(entry) ? entry : entry.cards;
+    const productAliases = Array.isArray(entry)
+      ? aliases.map((alias) => `${alias}-product`)
+      : entry.products || aliases.map((alias) => `${alias}-product`);
     const matched = findByAliases(svgEl, aliases);
     if (matched) {
-      activeItems.push({ aliases, key: matched.alias, cardEl: matched.el });
+      activeItems.push({
+        aliases,
+        productAliases,
+        key: matched.alias,
+        cardEl: matched.el,
+      });
     }
   });
 
@@ -771,43 +920,56 @@ function tagColumnCatalogReveal(
   );
 
   let maxEndMs = 540;
+  const usedProducts = new Set();
+  const colStep = revealInsideItems ? 180 : 220;
+  const startBase = revealInsideItems ? 100 : 120;
 
-  activeItems.forEach(({ aliases, key, cardEl }, colIdx) => {
-    const colBase = 120 + colIdx * 220;
+  activeItems.forEach(({ aliases, productAliases, key, cardEl }, colIdx) => {
+    const colBase = startBase + colIdx * colStep;
     const modelId =
       modelMap[key] || aliases.map((alias) => modelMap[alias]).find(Boolean);
 
-    cardEl.classList.add('paint-card-reveal');
-    cardEl.style.setProperty('--rev-delay', `${colBase}ms`);
-    cardEl.style.setProperty('--rev-dur', '460ms');
-    maxEndMs = Math.max(maxEndMs, colBase + 460);
+    if (revealInsideItems) {
+      maxEndMs = Math.max(maxEndMs, staggerPaintCardContents(cardEl, colBase));
+    } else {
+      cardEl.classList.add('paint-card-reveal');
+      cardEl.style.setProperty('--rev-delay', `${colBase}ms`);
+      cardEl.style.setProperty('--rev-dur', '460ms');
+      maxEndMs = Math.max(maxEndMs, colBase + 460);
+    }
 
-    const productMatch = findByAliases(svgEl, aliases, '-product');
+    const productDelay = colBase + (revealInsideItems ? 380 : 100);
+    const iconDelay = colBase + (revealInsideItems ? 460 : 180);
+
+    const productMatch = findByAliases(svgEl, productAliases, '', usedProducts);
     const productEl = productMatch?.el;
     if (productEl) {
+      usedProducts.add(productEl);
       productEl.classList.add('paint-product-popup');
-      productEl.style.setProperty('--rev-delay', `${colBase + 100}ms`);
+      productEl.style.setProperty('--rev-delay', `${productDelay}ms`);
       productEl.style.setProperty('--rev-dur', '440ms');
       if (modelId) {
         productEl.dataset.modelId = modelId;
         productEl.classList.add('svg-360-link');
       }
-      productEl.querySelectorAll(':scope > rect').forEach((imgRect) => {
-        imgRect.classList.add('svg-image-hover');
-      });
-      maxEndMs = Math.max(maxEndMs, colBase + 100 + 440);
+      productEl
+        .querySelectorAll(':scope > rect, [data-group-id^="image 179"]')
+        .forEach((imgRect) => {
+          imgRect.classList.add('svg-image-hover');
+        });
+      maxEndMs = Math.max(maxEndMs, productDelay + 440);
     }
 
     const icon360El = icons360[colIdx];
     if (icon360El) {
       icon360El.classList.add('paint-product-popup');
-      icon360El.style.setProperty('--rev-delay', `${colBase + 180}ms`);
+      icon360El.style.setProperty('--rev-delay', `${iconDelay}ms`);
       icon360El.style.setProperty('--rev-dur', '400ms');
       if (modelId) {
         icon360El.dataset.modelId = modelId;
         icon360El.classList.add('svg-360-link', 'svg-image-hover');
       }
-      maxEndMs = Math.max(maxEndMs, colBase + 180 + 400);
+      maxEndMs = Math.max(maxEndMs, iconDelay + 400);
     }
   });
 
@@ -815,10 +977,10 @@ function tagColumnCatalogReveal(
 }
 
 /**
- * Choreographed entrance animations and 360° viewer links for Paint Container pages (`paint-container-1..3.svg`):
+ * Choreographed entrance animations and 360° viewer links for Paint Container pages (`paint-container-1..4.svg`):
  *  - `heading` & `logo` reveal cleanly
- *  - Column cards (`500ml`, `1ltr-a`, `1ltr-b`/`1ltrb`, `4ltr`, `10ltr`, `20ltr-a`, `20ltr-b`, `1kg`, `2kg`, `5kg`, `10kg`, `20kg`)
- *    reveal one by one when the page becomes active
+ *  - Inside each card (`500ml`, `1ltr-a`, `1ltr-b`/`1ltrb`, `4ltr`, `10ltr-t`, `10ltr-p`, `20ltr-t-a`, `20ltr-p-a`, `20ltr-t-b`, `20ltr-p-b`, `20kg-t`, `20kg-p`, `10kg-t`, `1kg`),
+ *    heading, product code, caption, and spec rows + icons reveal one by one when the page becomes active
  *  - Product images (`*-product`) & paired `360-icon*` pop up, scale cleanly on hover (no shadow), and open the 360° viewer tab
  */
 function tagPaintPageReveal(svgEl) {
@@ -826,6 +988,7 @@ function tagPaintPageReveal(svgEl) {
     columnKeys: PAINT_COLUMN_KEYS,
     modelMap: PAINT_PRODUCT_MODELS,
     iconSortAttr: 'x',
+    revealInsideItems: true,
   });
 }
 
@@ -875,11 +1038,7 @@ function tagInteractiveAndReveal(svgEl) {
     return;
   }
 
-  if (
-    svgEl.querySelector(
-      '[data-group-id="500ml"], [data-group-id="10ltr"], [data-group-id="2kg"]'
-    )
-  ) {
+  if (svgEl.querySelector(PAINT_CARD_SELECTOR)) {
     tagPaintPageReveal(svgEl);
     return;
   }
