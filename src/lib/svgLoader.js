@@ -1033,7 +1033,7 @@ function tagInteractiveAndReveal(svgEl) {
     return;
   }
 
-  if (svgEl.querySelector('[data-group-id="ago"]')) {
+  if (svgEl.querySelector('[data-group-id="ago"], [data-group-id^="agro-container-"]')) {
     tagAgroPageReveal(svgEl);
     return;
   }
@@ -1048,17 +1048,17 @@ function tagInteractiveAndReveal(svgEl) {
     return;
   }
 
-  if (svgEl.querySelector('[data-group-id="food"]')) {
+  if (svgEl.querySelector('[data-group-id="food"], [data-group-id^="food-container-"]')) {
     tagFoodPageReveal(svgEl);
     return;
   }
 
-  if (svgEl.querySelector('[data-group-id="lube"]')) {
+  if (svgEl.querySelector('[data-group-id="lube"], [data-group-id^="lube-container-"]')) {
     tagLubePageReveal(svgEl);
     return;
   }
 
-  if (svgEl.querySelector('[data-group-id="Contact us"]')) {
+  if (svgEl.querySelector('[data-group-id="Contact us"], [data-group-id="contact-us-page"]')) {
     tagContactPageReveal(svgEl);
     return;
   }

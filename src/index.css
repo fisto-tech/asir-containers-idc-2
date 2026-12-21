@@ -87,9 +87,13 @@ button { font-family: inherit; }
 
 .brand__logo {
   display: block;
-  height: 30px;
+  height: 36px;
   width: auto;
-  max-width: 160px;
+  max-width: 170px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
   object-fit: contain;
 }
 
@@ -197,8 +201,9 @@ button { font-family: inherit; }
     justify-content: flex-start;
   }
   .brand__logo {
-    height: 26px;
-    max-width: 130px;
+    height: 32px;
+    max-width: 140px;
+    padding: 4px 10px;
   }
 }
 
@@ -824,9 +829,12 @@ button { font-family: inherit; }
 }
 .svg-page .svg-contact-link {
   cursor: pointer;
-  pointer-events: bounding-box;
+  pointer-events: all;
   touch-action: manipulation;
   transition: opacity 160ms ease;
+}
+.svg-page .svg-contact-link * {
+  pointer-events: all;
 }
 .svg-page .svg-contact-link:hover {
   opacity: 0.72;
