@@ -1023,12 +1023,12 @@ function tagInteractiveAndReveal(svgEl) {
     }
   });
 
-  if (svgEl.querySelector('[data-group-id="Home page"]')) {
+  if (svgEl.querySelector('[data-group-id="Home page"], [data-group-id="home-page"]')) {
     tagHomePageReveal(svgEl);
     return;
   }
 
-  if (svgEl.querySelector('[data-group-id="About us"]')) {
+  if (svgEl.querySelector('[data-group-id="About us"], [data-group-id="about-page"]')) {
     tagAboutPageReveal(svgEl);
     return;
   }
@@ -1043,7 +1043,7 @@ function tagInteractiveAndReveal(svgEl) {
     return;
   }
 
-  if (svgEl.querySelector('[data-group-id="TOC"]')) {
+  if (svgEl.querySelector('[data-group-id="TOC"], [data-group-id="table-of-content-page"]')) {
     tagTocPageReveal(svgEl);
     return;
   }
