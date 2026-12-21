@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "optimize:svgs": "node tools/optimize-svgs.mjs",
-    "predev": "node tools/optimize-svgs.mjs",
+    "gen:thumbs": "node tools/gen-thumbs.mjs",
+    "predev": "node tools/optimize-svgs.mjs && node tools/gen-thumbs.mjs",
     "prebuild": "node tools/optimize-svgs.mjs",
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",
