@@ -64,14 +64,16 @@
 <circle id="Ellipse 128_3" cx="363.02" cy="93.4813" r="65.0203" fill="#EBE3D7"/>
 <circle id="circle-2_3" cx="371.377" cy="95.4111" r="66.2623" fill="url(#pattern13_1176_3475)" stroke="white" stroke-width="2.29756"/>
 </g>
+<g id="product-6">
 <g id="Ellipse 34_5" filter="url(#filter5_f_1176_3475)">
 <ellipse cx="370" cy="140.5" rx="24" ry="7.5" fill="black" fill-opacity="0.48"/>
 </g>
-<g id="product-6">
+<g id="product-6-image">
 <g id="1ltr-b-product">
 <rect id="image 130" x="343" y="79" width="53.2286" height="69" fill="url(#pattern14_1176_3475)"/>
 </g>
 <rect id="image 293_3" x="350" y="113" width="40" height="26" fill="url(#pattern15_1176_3475)"/>
+</g>
 </g>
 <text id="heading" fill="white" style="white-space: pre" xml:space="preserve" font-family="Nosifer" font-size="34" letter-spacing="0em"><tspan x="10" y="81.0371">coNTAINER</tspan></text>
 <g id="logo">

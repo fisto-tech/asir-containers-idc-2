@@ -110,6 +110,15 @@ export default function ModelViewer360({ initialModelId }) {
     }
   }, []);
 
+  const handleResetView = useCallback(() => {
+    const el = viewerRef.current;
+    if (!el) return;
+    el.cameraOrbit = DEFAULT_ORBIT;
+    el.cameraTarget = 'auto auto auto';
+    el.fieldOfView = 'auto';
+    el.resetTurntableRotation?.();
+  }, []);
+
   const handleBackToCatalogue = useCallback(() => {
     if (window.opener && !window.opener.closed) {
       window.close();
@@ -133,13 +142,28 @@ export default function ModelViewer360({ initialModelId }) {
         </div>
 
         <div className="viewer360__info">
-          <h1 className="viewer360__title">{activeModel.title}</h1>
+          <h1 className="viewer360__title">
+            {activeModel.title} · {activeModel.code} ({activeModel.glbPath.split('/').pop()})
+          </h1>
           <span className="viewer360__badge-360" aria-hidden="true">
             <Icon360 />
           </span>
         </div>
 
         <nav className="viewer360__actions" aria-label="360 viewer controls">
+          <button
+            type="button"
+            className="viewer360__icon-btn"
+            onClick={handleResetView}
+            aria-label="Reset camera position"
+            title="Reset position"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
           <button
             type="button"
             className="viewer360__icon-btn"
@@ -201,12 +225,14 @@ export default function ModelViewer360({ initialModelId }) {
               display: 'block',
             }}
             camera-controls
+            disable-tap
             auto-rotate={autoRotate || undefined}
             auto-rotate-delay="0"
             rotation-per-second="24deg"
             interaction-prompt="auto"
             shadow-intensity="1.15"
             shadow-softness="0.85"
+            environment-image="legacy"
             exposure="1.05"
             camera-orbit={DEFAULT_ORBIT}
             min-camera-orbit={orbitBounds.min}

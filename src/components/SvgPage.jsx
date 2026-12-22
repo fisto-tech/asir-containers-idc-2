@@ -112,7 +112,7 @@ export default function SvgPage({
       const modelTarget = rawTarget.closest('[data-model-id]');
       if (modelTarget) {
         const url = getViewer360Url(modelTarget.dataset.modelId);
-        window.open(url, '_blank', 'noopener,noreferrer');
+        window.open(url, '_blank');
         return true;
       }
 
