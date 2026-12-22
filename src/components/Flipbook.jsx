@@ -15,6 +15,8 @@ export default function Flipbook({
   onCoverReady,
   coverRevealReady = true,
   onSectionNavigate,
+  onZoomIn,
+  onZoomOut,
 }) {
   const stageRef = useRef(null);
   const turnContainerRef = useRef(null);
@@ -42,8 +44,45 @@ export default function Flipbook({
   syncPageRef.current = syncPage;
   const setIsAnimatingRef = useRef(setIsAnimating);
   setIsAnimatingRef.current = setIsAnimating;
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  const onToastRef = useRef(onToast);
+  onToastRef.current = onToast;
+  const onZoomInRef = useRef(onZoomIn);
+  onZoomInRef.current = onZoomIn;
+  const onZoomOutRef = useRef(onZoomOut);
+  onZoomOutRef.current = onZoomOut;
   const initialPageRef = useRef(1);
   initialPageRef.current = (currentPages[0] ?? 0) + 1;
+
+  const isZoomed = Math.abs(zoom - 1) > 0.001;
+  const notifyZoomBlocked = () => {
+    const z = zoomRef.current;
+    const msg =
+      z > 1
+        ? 'Page turn is not available while zoomed in. Reset to 100% to turn pages.'
+        : 'Page turn is not available while zoomed out. Reset to 100% to turn pages.';
+    onToastRef.current?.(msg);
+  };
+
+  // Mouse wheel scroll on the catalogue triggers zoom in / out
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      if (popupOpen) return;
+      if (!e.ctrlKey) return;
+      if (e.deltaY === 0) return;
+      e.preventDefault();
+      if (e.deltaY < 0) {
+        onZoomInRef.current?.();
+      } else {
+        onZoomOutRef.current?.();
+      }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [popupOpen]);
 
   // 1. Measure and compute aspect ratio responsive sizing
   useEffect(() => {
@@ -141,6 +180,11 @@ export default function Flipbook({
         display: isWide ? 'double' : 'single',
         when: {
           turning: function (e, page) {
+            if (Math.abs(zoomRef.current - 1) > 0.001) {
+              e.preventDefault();
+              notifyZoomBlocked();
+              return;
+            }
             setTurningPage(page);
             setIsAnimatingRef.current?.(true);
           },
@@ -235,6 +279,10 @@ export default function Flipbook({
 
   // 4. Navigation handlers
   const handlePrev = () => {
+    if (isZoomed) {
+      notifyZoomBlocked();
+      return;
+    }
     const $el = $(turnContainerRef.current);
     if ($el.length && $el.turn('is')) {
       $el.turn('previous');
@@ -244,6 +292,10 @@ export default function Flipbook({
   };
 
   const handleNext = () => {
+    if (isZoomed) {
+      notifyZoomBlocked();
+      return;
+    }
     const $el = $(turnContainerRef.current);
     if ($el.length && $el.turn('is')) {
       $el.turn('next');

@@ -27,7 +27,7 @@ import {
 } from './components/icons';
 
 const ZOOM_MIN = 0.75;
-const ZOOM_MAX = 2.25;
+const ZOOM_MAX = 1.5;
 const ZOOM_STEP = 0.25;
 const AUTOPLAY_MS = 3200;
 
@@ -490,6 +490,8 @@ export default function App() {
         onCoverReady={() => setCoverLoaded(true)}
         coverRevealReady={!preloaderVisible}
         onSectionNavigate={playSectionAudio}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
       />
 
       {/* Floating Page Indicator (bottom-left) */}

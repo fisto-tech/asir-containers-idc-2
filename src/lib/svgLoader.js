@@ -1009,6 +1009,7 @@ function tagAgroPageReveal(svgEl) {
 }
 
 function tagInteractiveAndReveal(svgEl) {
+  svgEl.setAttribute('shape-rendering', 'geometricPrecision');
   // 0. Tag page navigation links (page-1 -> 1, page-2 -> 4, page-3 -> 6)
   //    and popup trigger (page-4 -> 3D model coming soon).
   //    General IDs like image123, group, path, stroke, etc. are ignored.
